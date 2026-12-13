@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ForoVivo Gestionale</title>
+<meta name="description" content="Gestionale e inventario del ristorante ForoVivo">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone/icona-192.png">
+<link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ForoVivo">
+<script>if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)document.documentElement.classList.add('app')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0e0c);--ink:light-dark(#111,#f3f0e8);--mut:light-dark(#5d5a55,#aaa59a);--line:light-dark(#e6e2d8,#2c2924);--soft:light-dark(#faf8f3,#191714);--gold:light-dark(#9a7420,#d6b257);--goldf:#c9a032;--black:#0d0d0d;--red:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
+h1{font:600 clamp(28px,4vw,40px)/1.05 Cinzel,Georgia,serif}
+h2{font-size:20px}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+button.pri{background:var(--black);color:#fff;border-color:var(--black)}
+:root[data-theme=dark] button.pri{background:var(--goldf);color:#111;border-color:var(--goldf)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:var(--goldf);color:#111;border-color:var(--goldf)}}
+button.gold{background:var(--goldf);border-color:var(--goldf);color:#111}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button.ghost{border-color:transparent;background:transparent}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--goldf);outline-offset:2px}
+input,select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;text-align:center;text-align-last:center}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:500;justify-items:center;text-align:center}
+header{background:var(--black);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) 0 max(5vw,16px,env(safe-area-inset-left,0px));position:relative}
+.top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;max-width:1240px;margin:auto}
+.logo{font:700 26px/1 Cinzel,Georgia,serif;color:var(--goldf);letter-spacing:.02em}
+.logo small{display:block;font:600 12px/1.4 Inter,sans-serif;color:#cfc8b6;letter-spacing:.32em;padding-left:.32em;text-transform:uppercase;margin-top:6px}
+.firma{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:max(2vw,12px);font:500 12px/1.3 Inter,sans-serif;color:#9d968a;letter-spacing:.02em;text-align:right}
+.firma b{font-weight:600;color:var(--goldf)}
+@media(max-width:600px){.firma{position:static;margin:-6px 0 6px;font-size:11px}}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;max-width:1240px;margin:10px auto 0}
+nav a{display:flex;align-items:center;gap:8px;color:#e8e3d6;text-decoration:none;padding:12px 16px;border-bottom:3px solid transparent;font-weight:600;font-size:15px}
+nav a.on{color:var(--goldf);border-color:var(--goldf)}
+nav svg,.azione svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:1240px;margin:auto;padding:24px max(5vw,16px,env(safe-area-inset-right,0px)) 64px max(5vw,16px,env(safe-area-inset-left,0px));text-align:center}
+.tel{display:none}
+@media(pointer:coarse){.tel{display:revert}.pc{display:none}}
+h1,h2,h3,p,.note{text-wrap:balance}
+main p,main .note{margin-inline:auto;max-width:68ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);color:var(--ink);background:var(--bg);text-decoration:none;font-weight:600}
+a.btn.gold{background:var(--goldf);border-color:var(--goldf);color:#111}
+.indietro{display:inline-block;margin-bottom:8px;padding:6px 4px;color:var(--gold);text-decoration:none;font-weight:600}
+.stretta{max-width:860px;margin:18px auto 0}
+.note{font-size:14px;color:var(--mut)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--soft);border:1px solid var(--line);color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;align-content:start;justify-items:center;text-align:center}
+.card>*{width:100%}
+.card>button{width:auto}
+.card h3{margin-top:10px}
+.drop{border:2px dashed var(--goldf);border-radius:14px;padding:28px 16px;text-align:center;cursor:pointer;background:var(--soft)}
+.drop.over{background:light-dark(#f6efd9,#2a2416)}
+.drop b{display:block;font-size:17px;margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:center;font-size:13px;color:var(--mut);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+td{text-align:center;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input,td select{min-height:40px}
+td.n{text-align:center;white-space:nowrap}
+.msg{text-align:center;padding:12px 14px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.msg.err{border-color:var(--red);color:var(--red)}
+.day{margin-top:22px}
+.day h3{font-size:16px;margin-bottom:6px}
+.in{color:light-dark(#1d6b35,#7fd49a);font-weight:600}
+.out{color:var(--red);font-weight:600}
+details{margin-top:14px;text-align:center}
+summary{cursor:pointer;font-weight:600;color:var(--gold);padding:8px}
+/* oggi */
+.azioni{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;max-width:900px;margin:22px auto}
+.azione{display:grid;justify-items:center;gap:6px;padding:26px 16px;border-radius:18px;border:1px solid var(--goldf);background:var(--black);color:#fff;text-decoration:none;font-weight:700;font-size:19px}
+.azione svg{width:36px;height:36px;color:var(--goldf);margin-bottom:4px}
+.azione span{font-weight:500;font-size:14px;color:#cfc8b6}
+.azione:hover{filter:brightness(1.25)}
+.avvisi{display:grid;gap:10px;max-width:640px;margin:0 auto}
+.avviso{display:grid;gap:2px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-decoration:none}
+.avviso b{font-size:17px}
+.avviso span{font-size:14px;color:var(--mut)}
+.avviso.warn{border-color:var(--red)}.avviso.warn b{color:var(--red)}
+.avviso.oro{border-color:var(--goldf)}.avviso.oro b{color:var(--gold)}
+/* magazzino */
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px 2px}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:500}
+.chip.r{color:var(--red);border-color:var(--red)}
+.chip.on{background:var(--goldf);border-color:var(--goldf);color:#111;font-weight:600}
+.gruppo{margin:22px 0 10px;font:700 13px/1.2 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.tile{width:190px;display:grid;gap:4px;justify-items:center;align-content:start;min-height:0;padding:14px 10px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:400}
+.tile:hover{border-color:var(--goldf)}
+.tile .nm{font-weight:600;font-size:15px;line-height:1.25}
+.tile .q{font-size:26px;font-weight:700;line-height:1.15}
+.tile .q small{font-size:13px;font-weight:500;color:var(--mut);margin-left:4px}
+.tile .sp2{font-size:12px;color:var(--mut)}
+.tile.low{border-color:var(--red)}.tile.low .q{color:var(--red)}
+.grande{margin:0;font-size:15px;color:var(--mut)}.grande b{font-size:46px;line-height:1.1;color:var(--ink);margin-right:6px}
+.grande.low b{color:var(--red)}
+.azioni2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.righe{display:grid;max-width:640px;width:100%;margin:0 auto}
+.riga{display:grid;grid-template-columns:1fr 110px;gap:12px;align-items:center;justify-items:stretch;text-align:start;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:16px}
+.riga .note,.uscita .note,.rf .note{display:block}
+main .riga .note,main .uscita .note,main .rf .note,main .nv .note{margin:0;max-width:none}
+main .righe .gruppoU{margin:16px 0 2px;max-width:none;text-align:start;color:var(--ink);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.barra-ok{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:12px 0;margin-top:12px;border-top:1px solid var(--line)}
+main .barra-ok .note{margin:0}
+/* fattura e report */
+.righeF{display:grid;gap:10px;margin-top:6px}
+.rf{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;text-align:start;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.rf.chk{grid-template-columns:1fr;border-color:var(--goldf);background:var(--soft)}
+.pz{display:flex;align-items:center;gap:8px;justify-content:flex-start;color:var(--mut)}
+.pz input{width:100px;min-height:40px}
+.pz.vuoto input{border-color:var(--red)}
+.nuove{display:grid;text-align:start}
+.nv{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.nv .row{justify-content:flex-start}
+.nv select{flex:1 1 220px;max-width:420px}
+.uscita{display:flex;justify-content:space-between;gap:12px;align-items:baseline;text-align:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.uscita b{white-space:nowrap;flex-shrink:0}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog form{padding:22px;display:grid;gap:14px;text-align:center}
+/* barista animato: corre durante le attese e fa un saltello quando un'operazione riesce */
+.omino{--pel:#f5c8a0;--pel2:#e3a982;--cap:light-dark(#5b3a22,#6d4a2d);--cap2:light-dark(#7b5334,#8c6340);--bi:#fff;--cm:light-dark(#eee8de,#f7f4ef);--cm2:light-dark(#d6cdbf,#d4ccbf);--cm3:light-dark(#d0c6b6,#bdb5a8);--ne:light-dark(#2d2824,#4d453e);--ne2:light-dark(#1f1b18,#3e3731);--gm:light-dark(#38322d,#5c534a);--gm2:light-dark(#221e1b,#463e36);--sc:light-dark(#191614,#342d27);--oro:#c9a032;--oro2:#e3b53c;--oro3:#a8821f;--tz:light-dark(#efe9df,#fff);--tz2:light-dark(#dbd2c4,#cdc5b8);--caffe:#6b4428;--vap:light-dark(#c4bbad,#8f887c);--vel:light-dark(#ddd2bd,#4a4339);--omb:light-dark(rgba(70,50,20,.14),rgba(0,0,0,.55));width:64px;height:64px;flex:none;overflow:visible}
+.attesa{display:flex;flex-direction:column;align-items:center;gap:6px;animation:om-compari .2s .25s backwards}
+.scena{display:flex;align-items:center;gap:8px}
+.attesa .om-corpo{animation:om-corsa .28s infinite}
+.attesa .om-ga,.attesa .om-gb{animation:om-gamba .56s ease-in-out infinite}
+.attesa .om-gb{animation-delay:-.28s}
+.attesa .om-bb{animation:om-braccio .56s ease-in-out infinite}
+.attesa .om-pb{animation:om-vassoio .28s ease-in-out -.06s infinite alternate}
+.attesa .om-te{animation:om-testa .28s ease-in-out -.04s infinite alternate}
+.attesa .om-oc{animation:om-occhi 3.2s infinite}
+.attesa .om-v1,.attesa .om-v2{animation:om-vapore 1.4s ease-out infinite}
+.attesa .om-v2{animation-delay:-.7s}
+.attesa .om-vel path{animation:om-vento .56s linear infinite}
+.attesa .om-vel path:nth-child(2){animation-delay:-.19s}
+.attesa .om-vel path:nth-child(3){animation-delay:-.37s}
+.attesa .om-om{animation:om-ombra .28s ease-in-out infinite}
+.puntini{display:flex;gap:5px}
+.puntini i{width:7px;height:7px;border-radius:50%;background:var(--goldf);opacity:.35;animation:om-punto 1.1s ease-in-out infinite}
+.puntini i:nth-child(2){animation-delay:-.95s}.puntini i:nth-child(3){animation-delay:-.8s}
+.fatto{display:inline-flex;align-items:center;gap:10px;text-align:start;vertical-align:middle}
+.fatto .om-corpo{animation:om-salto .9s backwards}
+.fatto .om-bb{animation:om-evviva .9s backwards}
+.fatto .om-om{animation:om-ombra-salto .9s backwards}
+.fatto .om-sc{transform:scale(0);animation:om-scintilla .55s .3s backwards}
+.fatto .om-sx g:nth-child(2) .om-sc{animation-delay:.38s}.fatto .om-sx g:nth-child(3) .om-sc{animation-delay:.46s}.fatto .om-sx g:nth-child(4) .om-sc{animation-delay:.34s}
+.barra-ok .fatto .omino{width:40px;height:40px}
+@keyframes om-compari{from{opacity:0}}
+@keyframes om-corsa{0%,100%{transform:translateY(-2.6px);animation-timing-function:ease-in}50%{transform:none;animation-timing-function:ease-out}}
+@keyframes om-gamba{0%,100%{transform:rotate(-36deg)}50%{transform:rotate(36deg)}}
+@keyframes om-braccio{0%,100%{transform:rotate(-40deg)}50%{transform:rotate(45deg)}}
+@keyframes om-vassoio{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes om-testa{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes om-occhi{0%,90%,100%{transform:none}94%{transform:scaleY(.1)}}
+@keyframes om-vapore{0%{transform:translateY(1.5px);opacity:0}35%{opacity:1}100%{transform:translateY(-3px);opacity:0}}
+@keyframes om-vento{0%{transform:translateX(5px);opacity:0}40%{opacity:1}100%{transform:translateX(-5px);opacity:0}}
+@keyframes om-ombra{0%,100%{transform:scaleX(.8)}50%{transform:none}}
+@keyframes om-punto{0%,60%,100%{transform:none;opacity:.35}30%{transform:translateY(-6px);opacity:1}}
+@keyframes om-salto{0%{transform:none;animation-timing-function:ease-out}14%{transform:scale(1.12,.86);animation-timing-function:ease-out}45%{transform:translateY(-16px) scale(.95,1.06);animation-timing-function:ease-in}70%{transform:scale(1.1,.9);animation-timing-function:ease-out}84%{transform:scale(.97,1.03)}100%{transform:none}}
+@keyframes om-evviva{0%,100%{transform:none}30%,60%{transform:rotate(125deg)}45%{transform:rotate(105deg)}}
+@keyframes om-ombra-salto{0%,100%{transform:none}14%,70%{transform:scaleX(1.12)}45%{transform:scaleX(.55);opacity:.45}}
+@keyframes om-scintilla{0%{transform:scale(0)}45%{transform:scale(1.15) rotate(45deg)}100%{transform:scale(0) rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){.attesa,.attesa *,.fatto *{animation:none!important}.puntini i{opacity:.6}}
+[hidden]{display:none!important}
+#fAcc{gap:14px}#fAcc input{text-align:start;text-align-last:auto}#aMsg:empty{display:none}#aMsg.err{color:var(--red)}
+.installa-ios{border:1px solid var(--goldf);border-radius:14px;padding:14px 16px;background:var(--soft);max-width:520px;margin:18px auto 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(max-width:700px){
+  header{padding-bottom:12px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--black);border-top:1px solid #2c2924;padding:0 0 env(safe-area-inset-bottom)}
+  nav a{flex-direction:column;justify-content:center;gap:3px;padding:9px 2px 8px;font-size:12px;line-height:1.15;text-align:center;border-bottom:0;border-top:3px solid transparent}
+  nav svg{width:22px;height:22px}
+  main{padding-top:18px;padding-bottom:calc(var(--nav,64px) + 56px)}
+  .barra-ok{bottom:var(--nav,64px)}
+  .azioni{gap:10px;margin:18px auto}
+  .azione{grid-template-columns:auto 1fr;justify-items:start;text-align:start;column-gap:16px;row-gap:0;padding:16px 18px;font-size:18px}
+  .azione svg{grid-row:span 2;align-self:center;margin:0;width:32px;height:32px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px)}
+  .tile{width:calc(50% - 5px)}
+}
+@media(max-width:600px){
+  table.compatta tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;column-gap:10px;align-items:end}
+  table.ordine tr{grid-template-columns:auto auto minmax(0,1fr)}
+  table.compatta td{padding:2px 0;text-align:center}
+  table.compatta td:first-child{grid-column:1/-1;text-align:start;padding-bottom:6px}
+  table.compatta td::before{float:none;display:block;width:auto;margin:0 0 2px;font-size:12px}
+  table.compatta td:first-child::before{display:none}
+  table.ordine td:first-child{font-weight:600}
+}
+/* tocchi da app: niente lampo grigio né zoom col doppio tocco, un leggero effetto «premuto» */
+html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+a,button,label,select,summary,input,.tile,.chip{touch-action:manipulation}
+button,.tile,.chip,a.avviso,.azione,nav a{transition:transform .08s ease-out,opacity .08s ease-out}
+button:not(:disabled):active,.tile:active,.chip:active,a.avviso:active,.azione:active{transform:scale(.97)}
+nav a:active{opacity:.65}
+@media(prefers-reduced-motion:reduce){button,.tile,.chip,a.avviso,.azione,nav a{transition:none}}
+.aggiorna{position:fixed;z-index:40;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;border-radius:999px;background:#1d1b17;color:#f3f0e8;border:1px solid var(--goldf);box-shadow:0 6px 24px rgba(0,0,0,.35);font-weight:600;font-size:14px;white-space:nowrap}
+/* app installata sul telefono: intestazione bassa, logo e «made by» sulla stessa riga */
+@media(max-width:700px){
+  .app header{display:flex;align-items:center;justify-content:space-between;column-gap:12px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px}
+  .app .top{margin:0;align-items:flex-start;text-align:left}
+  .app .logo{font-size:21px}
+  .app .logo small{font-size:9px;letter-spacing:.3em;padding-left:0;margin-top:4px}
+  .app .firma{position:static;order:2;margin:0;font-size:11px;line-height:1.25}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><g id="omG"><path d="M0 0V10.6" style="fill:none;stroke:var(--gm);stroke-width:5;stroke-linecap:round"/><ellipse cx="1.6" cy="12.2" rx="3.9" ry="2.4" style="fill:var(--sc)"/></g><g id="omA"><path d="M0 0 .6 8.4" style="fill:none;stroke:var(--cm3);stroke-width:4.4;stroke-linecap:round"/><circle cx=".8" cy="9.9" r="2.1" style="fill:var(--pel2)"/></g><g id="omB"><path d="M23.2 31.6c0-2.2 1.4-3.6 3.6-3.6h7c2.2 0 3.6 1.4 3.6 3.6l.5 11.6c.1 2-1.3 3.4-3.3 3.4h-9.6c-2 0-3.4-1.4-3.3-3.4z" style="fill:var(--ne)"/><path d="M23.2 31.6c0-2.2 1.4-3.6 3.6-3.6h1L26.4 46.6H25c-2 0-3.4-1.4-3.3-3.4z" style="fill:var(--ne2)"/><path d="M27.6 28.1h6.2l-3.1 7.2z" style="fill:var(--bi)"/><path d="M30.7 29.5l-3.5-2c-.6.9-.6 3.2 0 4zM30.7 29.5l3.5-2c.6.9.6 3.2 0 4z" style="fill:var(--oro)"/><circle cx="30.7" cy="29.5" r="1.2" style="fill:var(--oro3)"/><circle cx="31.3" cy="38.8" r=".85" style="fill:var(--oro)"/><circle cx="31.4" cy="42.4" r=".85" style="fill:var(--oro)"/></g><g id="omT"><ellipse cx="30" cy="17" rx="11.4" ry="10.6" style="fill:var(--pel)"/><path d="M19.4 20.4C17.4 12.2 22.2 5.2 30 5c7.6-.2 12.4 4.6 11.6 9.6-2.8-1.9-6.4-2.4-9.4-1.4-1.2-1.4-3.4-1.4-4.6.2-1.2 1.8-1.8 4.2-2 7-2.2 1-4.6 1-6.2 0z" style="fill:var(--cap)"/><path d="M29.4 5.4c-.4-2.1.9-3.8 3.1-3.7-1 .8-1.5 2-1.3 3.5z" style="fill:var(--cap)"/><path d="M25.4 9.6c2.6-2.7 7.8-3.5 11.8-1.1-3.9-.9-8.2-.6-11.8 1.1z" style="fill:var(--cap2)"/><circle cx="22.8" cy="19.8" r="2.3" style="fill:var(--pel)"/><ellipse cx="23" cy="19.9" rx=".85" ry="1.2" style="fill:var(--pel2)"/><ellipse cx="29.6" cy="22.1" rx="1.8" ry="1.1" style="fill:#f0907e;opacity:.55"/><ellipse cx="38.3" cy="22.2" rx="1.2" ry=".95" style="fill:#f0907e;opacity:.55"/></g><g id="omV" style="fill:#2a1d14"><ellipse cx="31.9" cy="18.5" rx="1.4" ry="1.85"/><ellipse cx="37.2" cy="18.5" rx="1.3" ry="1.8"/><circle cx="32.4" cy="17.7" r=".55" style="fill:#fff"/><circle cx="37.65" cy="17.7" r=".5" style="fill:#fff"/></g><path id="omM" d="M33 22.3c.8 2.4 3.4 2.4 4.2 0z" style="fill:#8f3326"/><path id="omF" d="M30.6 19q1.3-1.9 2.6 0M36 19q1.3-1.9 2.6 0" style="fill:none;stroke:#2a1d14;stroke-width:1.2;stroke-linecap:round"/><path id="omN" d="M32.7 21.9c.9 3.4 4.3 3.4 5.2 0z" style="fill:#8f3326"/><g id="omP" style="fill:none;stroke-linecap:round"><path d="M35.2 31.2Q39.4 41 45.4 29.4" style="stroke:var(--cm2);stroke-width:4.4"/><path d="M35.2 31.2Q39.4 41 45.4 29.4" transform="translate(-.45 -.55)" style="stroke:var(--cm);stroke-width:3"/></g><g id="omQ"><rect x="39.8" y="25.4" width="14.6" height="2.3" rx="1.15" style="fill:var(--oro)"/><rect x="40.8" y="26.7" width="12.6" height="1" rx=".5" style="fill:var(--oro3)"/><ellipse cx="47.2" cy="24.9" rx="4.3" ry="1" style="fill:var(--tz2)"/><path d="M50.3 20.2c2-.3 2.5 2.7.1 3" style="fill:none;stroke:var(--tz2);stroke-width:1.3;stroke-linecap:round"/><path d="M44.1 19.2h6.2v2.2c0 1.9-1.4 3.4-3.1 3.4s-3.1-1.5-3.1-3.4z" style="fill:var(--tz)"/><path d="M48.2 19.2h2.1v2.2c0 1.9-1.4 3.4-3.1 3.4.7-.5 1-1.9 1-3.4z" style="fill:var(--tz2)"/><ellipse cx="47.2" cy="19.2" rx="3.1" ry=".85" style="fill:var(--tz)"/><ellipse cx="47.2" cy="19.25" rx="2.4" ry=".55" style="fill:var(--caffe)"/><path d="M44.2 20.9h6" style="stroke:var(--oro);stroke-width:.9"/><circle cx="45.6" cy="28.8" r="2.1" style="fill:var(--pel)"/></g><path id="omS" d="M0 0c-1.4-1.4 1.4-2.6 0-4.2s1.3-2.6 0-4" style="fill:none;stroke:var(--vap);stroke-width:1.2;stroke-linecap:round"/><path id="omX" d="M0-3.4C.5-.9.9-.5 3.4 0 .9.5.5.9 0 3.4-.5.9-.9.5-3.4 0-.9-.5-.5-.9 0-3.4z" style="fill:var(--oro2)"/></defs></svg>
+<header>
+  <div class="firma">made by <b>Enrico Di Somma</b></div>
+  <div class="top">
+    <div class="logo">ForoVivo<small>Gestionale</small></div>
+  </div>
+  <nav id="nav" aria-label="Sezioni">
+    <a href="#oggi" data-t="oggi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Oggi</a>
+    <a href="#magazzino" data-t="magazzino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>Inventario</a>
+    <a href="#fattura" data-t="fattura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14l3 3 3-3"/></svg>Scarico fatture</a>
+    <a href="#impostazioni" data-t="impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Impostazioni</a>
+  </nav>
+</header>
+
+<main>
+<div id="aggiorna" class="aggiorna" role="status" hidden><span>Nuova versione pronta</span><button type="button" id="aggiornaB" class="sm gold">Aggiorna</button></div>
+<p class="msg" id="stato" role="status"><span class="attesa"><span class="scena" aria-hidden="true"><svg class="omino" viewBox="0 0 64 64"><g class="om-vel" style="stroke:var(--vel);stroke-width:1.6;stroke-linecap:round"><path d="M8 32h7"/><path d="M4 38.5h8"/><path d="M9 45h6"/></g><g transform="translate(30 60.6)"><ellipse class="om-om" rx="10" ry="1.7" style="fill:var(--omb)"/></g><g transform="translate(30 60.6)"><g class="om-corpo"><g transform="translate(-30 -60.6)"><g transform="translate(28.4 45)"><g class="om-gb" style="--gm:var(--gm2)"><use href="#omG"/></g></g><g transform="translate(31 45)"><g class="om-ga"><use href="#omG"/></g></g><g transform="rotate(6 30 45)"><g transform="translate(25.6 31.2)"><g class="om-bb"><use href="#omA"/></g></g><use href="#omB"/><g transform="translate(30 27.5)"><g class="om-te"><g transform="translate(-30 -27.5)"><use href="#omT"/><g transform="translate(34.5 18.5)"><g class="om-oc"><use href="#omV" x="-34.5" y="-18.5"/></g></g><use href="#omM"/></g></g></g><g transform="translate(35.2 31.2)"><g class="om-pb"><g transform="translate(-35.2 -31.2)"><use href="#omP"/><g transform="rotate(-6 45.6 28.8)"><use href="#omQ"/><g class="om-v1"><use href="#omS" x="45.9" y="17.8"/></g><g class="om-v2"><use href="#omS" x="48.6" y="17.2"/></g></g></g></g></g></g></g></g></g></svg><span class="puntini"><i></i><i></i><i></i></span></span><span>Caricamento dell'inventario…</span></span></p>
+
+<section id="v-accesso" hidden>
+  <h1>Accesso</h1>
+  <form class="card stretta" id="fAcc" novalidate>
+    <label>Email<input type="email" id="aEm" autocomplete="username" inputmode="email" required></label>
+    <label>Password<input type="password" id="aPw" autocomplete="current-password" required></label>
+    <button class="pri" id="aOk">Entra</button>
+    <button type="button" class="ghost sm" id="aPersa">Password dimenticata?</button>
+    <p class="note" id="aMsg" role="status"></p>
+  </form>
+  <div class="installa-ios note" id="iosA" hidden><b>Prima di entrare, la installi sull'iPhone:</b> in Safari tocchi Condividi, poi «Aggiungi alla schermata Home», e apra ForoVivo dall'icona.</div>
+</section>
+
+<section id="v-oggi">
+  <h1>Oggi</h1>
+  <p class="note" id="oggiData"></p>
+  <div class="azioni">
+    <a class="azione" href="#fattura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14l3 3 3-3"/></svg>Scarico fatture<span>XML, PDF o foto</span></a>
+    <a class="azione" href="#report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Report della sera<span>Il PDF delle vendite di iPratico</span></a>
+    <a class="azione" href="#porta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-1 8a5 5 0 0 1-10 0z"/><path d="M12 16v5M8 21h8"/></svg>Porta al bar<span>Quello che prende dal magazzino</span></a>
+  </div>
+  <div class="avvisi" id="avvisi"></div>
+  <div class="avvisi"><a class="avviso" id="avvisoApp" href="#impostazioni" hidden><b>Installi ForoVivo su questo dispositivo</b><span>Avrà la sua icona e si aprirà a schermo intero</span></a></div>
+</section>
+
+<section id="v-fattura" hidden>
+  <h1>Scarico fatture</h1>
+  <div class="card stretta">
+    <div class="drop" id="dropF" tabindex="0" role="button"><b><span class="pc">Trascini qui la fattura o clicchi per sceglierla</span><span class="tel">Tocchi qui per scegliere la fattura</span></b><span class="note">XML, P7M, PDF oppure foto</span></div>
+    <input type="file" id="fileF" accept=".xml,.p7m,.pdf,image/*" hidden>
+    <button type="button" class="gold tel" id="fotoF">Fotografi la fattura</button><input type="file" id="fotoFi" accept="image/*" capture="environment" hidden>
+    <div id="outF"></div>
+  </div>
+  <p><button type="button" class="ghost" id="manuale">Senza fattura? Carichi la merce a mano</button></p>
+  <details class="stretta"><summary>Ultime fatture caricate</summary><div id="ultimeF" class="note">Nessuna fattura negli ultimi 31 giorni.</div></details>
+</section>
+
+<section id="v-report" hidden>
+  <a class="indietro" href="#oggi">← Oggi</a>
+  <h1>Report della sera</h1>
+  <div class="card stretta">
+    <label>Giornata<input type="date" id="rData" style="max-width:220px"></label>
+    <div class="drop" id="dropR" tabindex="0" role="button"><b><span class="pc">Trascini qui il report o clicchi per sceglierlo</span><span class="tel">Tocchi qui per scegliere il report</span></b><span class="note">PDF di iPratico, Excel oppure foto (anche più foto insieme)</span></div>
+    <input type="file" id="fileR" accept=".csv,.xlsx,.xls,.pdf,.txt,image/*" multiple hidden>
+  </div>
+  <div id="outR" class="stretta"></div>
+  <details class="stretta"><summary>Ultimi report scaricati</summary><div id="ultimiR" class="note">Nessun report ancora.</div></details>
+</section>
+
+<section id="v-porta" hidden>
+  <a class="indietro" href="#oggi">← Oggi</a>
+  <h1>Porta al bar</h1>
+  <p class="note">Scriva quanto prende dal magazzino.</p>
+  <input id="cercaP" type="search" enterkeyhint="search" placeholder="Cerca un prodotto" style="max-width:420px;margin:6px auto 10px">
+  <div id="portaL" class="righe"></div>
+  <div class="row barra-ok"><span class="note" id="portaN"></span><button class="pri" id="portaOk" disabled>Registra</button></div>
+</section>
+
+<section id="v-magazzino" hidden>
+  <h1>Inventario</h1>
+  <div class="row" style="margin:16px 0 12px"><a class="btn gold" href="#conta">Conta tutto</a><a class="btn" href="#ordine">Crea ordine</a><a class="btn" href="#movimenti">Movimenti</a></div>
+  <input id="cerca" type="search" enterkeyhint="search" placeholder="Cerca un prodotto" style="max-width:420px">
+  <div class="chips" id="chips"></div>
+  <div id="lista"></div>
+  <p style="margin-top:22px"><button type="button" class="ghost" id="nuovoP">+ Aggiungi un prodotto</button></p>
+  <details><summary>Come funziona</summary><p class="note">La merce caricata va in magazzino. Con «Porta al bar» registra quello che prende. Le vendite della sera scaricano prima il bar e, se non basta, il magazzino.</p></details>
+</section>
+
+<section id="v-conta" hidden>
+  <a class="indietro" href="#magazzino">← Inventario</a>
+  <h1>Conta tutto</h1>
+  <div class="row" style="margin:14px 0">
+    <input id="cercaI" type="search" enterkeyhint="search" placeholder="Cerca un prodotto" style="max-width:340px;flex:1 1 220px">
+    <select id="filtroI" style="max-width:220px;flex:1 1 180px"></select>
+  </div>
+  <div class="scroll"><table class="stack compatta" id="tabI"><thead><tr><th>Prodotto</th><th>In magazzino</th><th>Al bar</th><th>Totale</th></tr></thead><tbody></tbody></table></div>
+  <div class="row barra-ok"><span class="note" id="invN">Nessuna modifica.</span><button type="button" id="invAnn">Annulla</button><button class="pri" id="invOk" disabled>Salva</button></div>
+</section>
+
+<section id="v-ordine" hidden>
+  <a class="indietro" href="#magazzino">← Inventario</a>
+  <h1>Crea ordine</h1>
+  <p class="note">I prodotti arrivati alla scorta minima, con la quantità proposta.</p>
+  <div id="ordL"></div>
+</section>
+
+<section id="v-movimenti" hidden>
+  <a class="indietro" href="#magazzino">← Inventario</a>
+  <h1>Movimenti</h1>
+  <p class="note">Ultimi 31 giorni. Ogni movimento si può annullare.</p>
+  <div id="movs"></div>
+</section>
+
+<section id="v-impostazioni" hidden>
+  <h1>Impostazioni</h1>
+  <div class="grid2">
+    <div class="card"><h2>Prodotti</h2><div class="row"><button class="pri" id="nuovoP2">Nuovo prodotto</button><button type="button" id="manuale2">Carico a mano</button></div><div id="importaB" hidden><p class="note">L'archivio è vuoto. Può copiare qui i prodotti e i collegamenti iPratico del vecchio gestionale.</p><button type="button" class="gold" id="importa">Importa i dati del vecchio gestionale</button></div></div>
+    <div class="card"><h2>App</h2><div><button class="gold" id="installa" hidden>Installa l'app</button></div><p class="note" id="installaN"></p><p class="note" id="iosN" hidden><b>iPhone:</b> in Safari tocchi Condividi, poi «Aggiungi alla schermata Home».</p><p class="note">Indirizzo: <span id="linkApp" style="overflow-wrap:anywhere"></span></p><p><button type="button" class="sm" id="copiaLink">Copia il link</button></p><p class="note" id="utente"></p><p><button type="button" class="sm" id="esci">Esci</button></p></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h2>Collegamenti iPratico</h2>
+    <p class="note">Cosa scarica dall'inventario ogni voce venduta su iPratico.</p>
+    <div><button class="sm pri" id="nuovoL">Nuovo collegamento</button></div>
+    <div id="tabL"></div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgF"></form></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// il barista: corre mentre si aspetta, salta quando un'operazione riesce (il disegno non ha testo: il messaggio resta lo stesso)
+const corre=t=>`<span class="attesa"><span class="scena" aria-hidden="true"><svg class="omino" viewBox="0 0 64 64"><g class="om-vel" style="stroke:var(--vel);stroke-width:1.6;stroke-linecap:round"><path d="M8 32h7"/><path d="M4 38.5h8"/><path d="M9 45h6"/></g><g transform="translate(30 60.6)"><ellipse class="om-om" rx="10" ry="1.7" style="fill:var(--omb)"/></g><g transform="translate(30 60.6)"><g class="om-corpo"><g transform="translate(-30 -60.6)"><g transform="translate(28.4 45)"><g class="om-gb" style="--gm:var(--gm2)"><use href="#omG"/></g></g><g transform="translate(31 45)"><g class="om-ga"><use href="#omG"/></g></g><g transform="rotate(6 30 45)"><g transform="translate(25.6 31.2)"><g class="om-bb"><use href="#omA"/></g></g><use href="#omB"/><g transform="translate(30 27.5)"><g class="om-te"><g transform="translate(-30 -27.5)"><use href="#omT"/><g transform="translate(34.5 18.5)"><g class="om-oc"><use href="#omV" x="-34.5" y="-18.5"/></g></g><use href="#omM"/></g></g></g><g transform="translate(35.2 31.2)"><g class="om-pb"><g transform="translate(-35.2 -31.2)"><use href="#omP"/><g transform="rotate(-6 45.6 28.8)"><use href="#omQ"/><g class="om-v1"><use href="#omS" x="45.9" y="17.8"/></g><g class="om-v2"><use href="#omS" x="48.6" y="17.2"/></g></g></g></g></g></g></g></g></g></svg><span class="puntini"><i></i><i></i><i></i></span></span><span>${esc(t)}</span></span>`;
+const fatto=t=>`<span class="fatto"><svg class="omino" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(30 60.6)"><ellipse class="om-om" rx="10" ry="1.7" style="fill:var(--omb)"/></g><g class="om-sx"><g transform="translate(12 15)"><g class="om-sc"><use href="#omX"/></g></g><g transform="translate(54 7)"><g class="om-sc"><use href="#omX"/></g></g><g transform="translate(7 33)"><g class="om-sc"><use href="#omX"/></g></g><g transform="translate(58 33)"><g class="om-sc"><use href="#omX"/></g></g></g><g transform="translate(30 60.6)"><g class="om-corpo"><g transform="translate(-30 -60.6)"><g transform="translate(28.4 45) rotate(7)" style="--gm:var(--gm2)"><use href="#omG"/></g><g transform="translate(31 45) rotate(-5)"><use href="#omG"/></g><g transform="translate(25.6 31.2) rotate(18)"><g class="om-bb"><use href="#omA"/></g></g><use href="#omB"/><use href="#omT"/><use href="#omF"/><use href="#omN"/><use href="#omP"/><use href="#omQ"/><use href="#omS" x="45.9" y="17.8"/><use href="#omS" x="48.6" y="17.2"/></g></g></g></svg><span>${esc(t)}</span></span>`;
+// scrive un messaggio nella barra in basso solo se è cambiato, così un aggiornamento dei dati non rifà il salto
+function scrivi(el,t,ok){const k=(ok?'1':'0')+t;if(el.dataset.m===k)return;el.dataset.m=k;if(ok)el.innerHTML=fatto(t);else el.textContent=t}
+const pad=n=>String(n).padStart(2,'0');
+const oggi=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmt=n=>(+n||0).toLocaleString('it-IT',{maximumFractionDigits:3});
+const r3=n=>Math.round((+n||0)*1000)/1000;
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const slug=s=>(norm(s).replace(/ /g,'-').slice(0,40)||'x')+'-'+Math.random().toString(36).slice(2,7);
+const dataIt=g=>{const [y,m,d]=g.split('-');return new Date(+y,m-1,+d).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+const giorno=g=>{const s=dataIt(g);return s.charAt(0).toUpperCase()+s.slice(1)};
+const dataF=d=>/^\d{4}-\d\d-\d\d$/.test(d)?d.split('-').reverse().join('/'):d;
+const quanti=(n,uno,tanti)=>n===1?'1 '+uno:fmt(n)+' '+tanti;
+
+let db=null,ai=null,fb=null,auth=null,utente=null,via=[];
+let P={},L={},A={},M=[],R=[];
+let pronto=false;
+
+/* ---------- navigazione: 4 sezioni (Oggi, Inventario, Scarico fatture, Impostazioni), più le pagine che si aprono da Oggi e da Inventario ---------- */
+const viste={oggi:'oggi',report:'oggi',porta:'oggi',magazzino:'magazzino',conta:'magazzino',ordine:'magazzino',movimenti:'magazzino',fattura:'fattura',impostazioni:'impostazioni'};
+const vecchie={panoramica:'magazzino',inventario:'conta',ordini:'ordine',carico:'fattura',collegamenti:'impostazioni'};
+let vista='';
+function route(){
+  if(!utente)return;
+  let v=location.hash.slice(1);v=vecchie[v]||v;if(!viste[v])v='oggi';
+  for(const x in viste)$('#v-'+x).hidden=x!==v;
+  for(const a of document.querySelectorAll('#nav a'))a.classList.toggle('on',a.dataset.t===viste[v]);
+  if(v!==vista){if(vista)scrollTo(0,0);vista=v;if(v==='conta')sporche.add('conta')}
+  disegna(v==='conta');
+}
+addEventListener('hashchange',route);
+/* ---------- disegno: solo la pagina visibile, al massimo una volta per fotogramma; le altre quando si aprono ---------- */
+const disegni={oggi:()=>renderOggi(),report:()=>{renderUltimi();if(V)renderReport()},porta:()=>renderPorta(),magazzino:()=>renderMag(),conta:f=>renderInv(f),ordine:()=>renderOrd(),movimenti:()=>renderMov(),fattura:()=>{renderFatture();if(F)renderFattura()},impostazioni:()=>renderLink()};
+const sporche=new Set(Object.keys(disegni));
+let attesa=0,attesaT=0;
+function disegna(force){
+  cancelAnimationFrame(attesa);clearTimeout(attesaT);attesa=attesaT=0;
+  // una pagina che non si è potuta ridisegnare (si sta scrivendo dentro) resta da ridisegnare
+  if(vista&&sporche.has(vista)&&!$('#v-'+vista).hidden&&disegni[vista](force)!==false)sporche.delete(vista);
+}
+function segna(...vs){
+  for(const v of vs.length?vs:Object.keys(disegni))sporche.add(v);
+  if(!attesa){attesa=requestAnimationFrame(()=>disegna());attesaT=setTimeout(()=>disegna(),250)}
+}
+// sul telefono la barra delle sezioni è fissa in basso: le barre «Registra» e «Salva» si fermano sopra di lei
+const altezzaNav=()=>{const n=$('#nav');document.documentElement.style.setProperty('--nav',getComputedStyle(n).position==='fixed'?n.offsetHeight+'px':'0px')};
+addEventListener('resize',altezzaNav);altezzaNav();
+
+/* ---------- dati ---------- */
+const cat=p=>p.categoria||'Altro';
+const cats=ps=>[...new Set(ps.map(cat))];
+const prodotti=()=>Object.values(P).sort((a,b)=>cat(a).localeCompare(cat(b))||a.nome.localeCompare(b.nome));
+const basso=p=>(+p.giacenza||0)<=(+p.scortaMin||0);
+const dep=p=>Math.max(0,+p.dep||0),srv=p=>r3((+p.giacenza||0)-dep(p));
+// gli ingredienti della cucina non passano dal bar: niente divisione magazzino/bar e niente «Porta al bar»
+const cucina=p=>p?.reparto==='cucina';
+// prodotti (per id) raggruppati per categoria, nell'ordine del magazzino
+const perCategoria=ids=>{const s=new Set(ids),ps=prodotti().filter(p=>s.has(p.id));return cats(ps).map(c=>[c,ps.filter(p=>cat(p)===c).map(p=>p.id)])};
+function opzProdotti(sel,extra=''){const ps=prodotti();return extra+cats(ps).map(c=>`<optgroup label="${esc(c)}">${ps.filter(p=>cat(p)===c).map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.nome)} (${esc(p.unita)})</option>`).join('')}</optgroup>`).join('')}
+
+/* ---------- oggi ---------- */
+function renderOggi(){
+  $('#oggiData').textContent=giorno(oggi());
+  const ps=prodotti(),bassi=ps.filter(basso),ult=R[0];let h='';
+  if(!ps.length){if(pronto)h+='<a class="avviso oro" href="#magazzino"><b>L\'inventario è vuoto</b><span>Aggiunga i prodotti oppure carichi una fattura</span></a>'}
+  else if(bassi.length)h+=`<a class="avviso warn" href="#ordine"><b>${quanti(bassi.length,'prodotto da riordinare','prodotti da riordinare')}</b><span>${esc(bassi.slice(0,3).map(p=>p.nome).join(', '))}${bassi.length>3?' e altri':''}</span></a>`;
+  else h+='<div class="avviso oro"><b>Scorte a posto</b><span>Nessun prodotto sotto la scorta minima</span></div>';
+  h+=ult?`<a class="avviso" href="#report"><b>${ult.coperti!=null?quanti(+ult.coperti,'coperto','coperti'):'Report scaricato'}</b><span>${ult.data===oggi()?'Oggi':esc(giorno(ult.data))} · ${quanti(Object.keys(ult.scarichi||{}).length,'prodotto scaricato','prodotti scaricati')}</span></a>`
+       :'<div class="avviso"><b>Nessun report ancora</b><span>A fine serata carichi il report delle vendite</span></div>';
+  $('#avvisi').innerHTML=h;
+}
+
+/* ---------- magazzino: una sola lista, un pannello per prodotto ---------- */
+let chip='';
+const tile=p=>`<button type="button" class="tile${basso(p)?' low':''}" data-id="${esc(p.id)}"><span class="nm">${esc(p.nome)}</span><span class="q">${fmt(p.giacenza)}<small>${esc(p.unita)}</small></span><span class="sp2">${cucina(p)?'cucina':`magazzino ${fmt(dep(p))} · bar ${fmt(srv(p))}`}</span></button>`;
+function renderMag(){
+  const ps=prodotti(),cs=cats(ps),nb=ps.filter(basso).length;
+  if(chip&&chip!=='!'&&!cs.includes(chip))chip='';
+  $('#chips').innerHTML=[['','Tutti'],['!','Da riordinare'+(nb?' · '+nb:'')],...cs.map(c=>[c,c])].map(([v,t])=>`<button type="button" class="chip${v==='!'&&nb?' r':''}${chip===v?' on':''}" data-c="${esc(v)}" aria-pressed="${chip===v}">${esc(t)}</button>`).join('');
+  if(!ps.length){$('#lista').innerHTML=pronto?'<div class="card" style="padding:36px"><h2>L\'inventario è vuoto</h2><p class="note">Aggiunga il primo prodotto oppure carichi una fattura.</p></div>':'';return}
+  const q=norm($('#cerca').value);
+  const vis=ps.filter(p=>(!q||norm(p.nome).includes(q))&&(!chip||(chip==='!'?basso(p):cat(p)===chip)));
+  if(!vis.length){$('#lista').innerHTML='<p class="note">Nessun prodotto corrisponde alla ricerca.</p>';return}
+  const gs=cats(vis);
+  $('#lista').innerHTML=gs.map(c=>`${gs.length>1?`<h2 class="gruppo">${esc(c)}</h2>`:''}<div class="tiles">${vis.filter(p=>cat(p)===c).map(tile).join('')}</div>`).join('');
+}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){chip=b.dataset.c;renderMag()}});
+$('#cerca').addEventListener('input',renderMag);
+$('#lista').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b&&P[b.dataset.id])pannello(P[b.dataset.id])});
+$('#nuovoP').addEventListener('click',()=>dlgProdotto());
+
+/* ---------- finestre ---------- */
+const dlg=$('#dlg'),dlgF=$('#dlgF');
+function apri(html,onOk,ok='Conferma'){
+  delete dlgF.dataset.pan;
+  dlgF.innerHTML=html+`<div class="row"><button type="button" id="dX">Annulla</button><button class="pri" id="dOk">${ok}</button></div>`;
+  $('#dX').onclick=()=>dlg.close();
+  dlgF.onsubmit=async e=>{e.preventDefault();const b=$('#dOk');b.disabled=true;try{if(await onOk()!==false)dlg.close()}catch(err){alertMsg(err)}b.disabled=false};
+  if(!dlg.open)dlg.showModal();
+  dlgF.querySelector('[autofocus]')?.focus();
+}
+function alertMsg(err){let m=dlgF.querySelector('.msg.err');if(!m){m=document.createElement('p');m.className='msg err';dlgF.prepend(m)}m.textContent='Operazione non riuscita: '+(err?.message||err)}
+function pannello(p){
+  dlgF.dataset.pan=p.id;dlgF.onsubmit=e=>e.preventDefault();
+  dlgF.innerHTML=`<p class="note" style="margin:0">${esc(cat(p))}</p><h2>${esc(p.nome)}</h2>
+   <p class="grande${basso(p)?' low':''}"><b>${fmt(p.giacenza)}</b>${esc(p.unita)}</p>
+   <p class="note" style="margin:0">${cucina(p)?'Cucina':`Magazzino ${fmt(dep(p))} · bar ${fmt(srv(p))}`} · scorta minima ${fmt(p.scortaMin)}</p>
+   <div class="azioni2"><button type="button" class="gold" data-a="carica">Carica</button>${cucina(p)?'':`<button type="button" data-a="preleva"${dep(p)>0?'':' disabled'}>Porta al bar</button>`}<button type="button" data-a="conta">Conta</button><button type="button" data-a="mod">Modifica</button></div>
+   <button type="button" class="ghost" data-a="chiudi">Chiudi</button>`;
+  if(!dlg.open)dlg.showModal();
+}
+dlgF.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]'),p=P[dlgF.dataset.pan];if(!b||!dlgF.dataset.pan)return;
+  if(b.dataset.a==='chiudi'||!p)return dlg.close();
+  ({carica:dlgCarico,preleva:dlgPreleva,conta:dlgConta,mod:dlgProdotto})[b.dataset.a]?.(p);
+});
+dlg.addEventListener('click',e=>{if(e.target===dlg&&dlgF.dataset.pan)dlg.close()});
+dlg.addEventListener('close',()=>{delete dlgF.dataset.pan});
+const unitaOpz=['bottiglie','lattine','pezzi','buste','kg','litri','confezioni','fusti'];
+function dlgProdotto(p){
+  const n=!p;p=p||{nome:'',categoria:'',unita:'bottiglie',scortaMin:0,giacenza:0};
+  apri(`<h2>${n?'Nuovo prodotto':'Modifica prodotto'}</h2>
+   <label>Nome<input id="pN" required value="${esc(p.nome)}" placeholder="Es. Acqua naturale 0,75 L"></label>
+   <label>Categoria<input id="pC" list="catL" value="${esc(p.categoria)}" placeholder="Es. Bibite"><datalist id="catL">${cats(prodotti()).map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+   <div class="grid2" style="margin:0;gap:12px">
+   <label>Unità di misura<select id="pU">${[...new Set([...unitaOpz,p.unita])].map(u=>`<option ${u===p.unita?'selected':''}>${esc(u)}</option>`).join('')}</select></label>
+   <label>Scorta minima<input id="pS" type="number" step="any" min="0" value="${esc(p.scortaMin)}"></label></div>
+   <label>Reparto<select id="pR"><option value="">Bar</option><option value="cucina"${cucina(p)?' selected':''}>Cucina (non passa dal bar)</option></select></label>
+   ${n?'<label>Quantità iniziale in magazzino<input id="pG" type="number" step="any" min="0" value="0"></label>':''}
+   ${n?'':'<button type="button" class="sm ghost" id="pDel" style="justify-self:center;color:var(--red)">Elimina prodotto</button>'}`,
+  async()=>{
+    const d={...p,nome:$('#pN').value.trim(),categoria:$('#pC').value.trim()||'Altro',unita:$('#pU').value,scortaMin:+$('#pS').value||0};if($('#pR').value==='cucina'){d.reparto='cucina';d.dep=Math.max(0,r3(+d.giacenza||0))}else delete d.reparto;
+    if(n){d.id=slug(d.nome);d.giacenza=0;d.dep=0;d.creato=Date.now()}
+    if(n)await db.doc('prodotti/'+d.id).set(d);else await db.doc('prodotti/'+d.id).update({nome:d.nome,categoria:d.categoria,unita:d.unita,scortaMin:d.scortaMin,reparto:d.reparto||fb.deleteField(),...(d.reparto?{dep:d.dep}:{})});P[d.id]=d;
+    if(n&&+$('#pG').value)await muovi([{p:d.id,q:+$('#pG').value,d:+$('#pG').value,tipo:'carico'}],'giacenza iniziale');
+    renderAll();
+  });
+  const del=$('#pDel');if(del)del.onclick=async()=>{if(del.dataset.sure){await db.doc('prodotti/'+p.id).delete();delete P[p.id];dlg.close();renderAll()}else{del.dataset.sure=1;del.textContent='Tocchi di nuovo per eliminare'}};
+}
+function dlgCarico(p){
+  apri(`<h2>${p?'Carica '+esc(p.nome):'Carico a mano'}</h2>
+   ${p?`<p class="note">${cucina(p)?'Ci sono '+fmt(p.giacenza):`Magazzino ${fmt(dep(p))} · bar ${fmt(srv(p))}`} ${esc(p.unita)}</p>`:`<label>Prodotto<select id="qPr" required><option value="">Scelga il prodotto</option>${opzProdotti('')}</select></label>`}
+   <label>Quantità${p?' ('+esc(p.unita)+')':''}<input id="qC" type="number" step="any" min="0" required inputmode="decimal"${p?' autofocus':''}></label>
+   ${p&&cucina(p)?'':'<label>Dove va<select id="qD"><option value="dep">In magazzino</option><option value="srv">Direttamente al bar</option></select></label>'}
+   <label>Fornitore o nota<input id="qN" placeholder="Facoltativo"></label>`,
+  async()=>{const id=p?p.id:$('#qPr').value,q=+$('#qC').value||0;if(!P[id]||q<=0)return false;await muovi([{p:id,q,d:cucina(P[id])||($('#qD')?.value||'dep')==='dep'?q:0,tipo:'carico'}],'manuale',$('#qN').value.trim())},'Carica');
+}
+function dlgPreleva(p){
+  apri(`<h2>Porta al bar</h2><p class="note">${esc(p.nome)} · in magazzino ${fmt(dep(p))} ${esc(p.unita)}</p>
+   <label>Quantità presa (${esc(p.unita)})<input id="qP" type="number" step="any" min="0" max="${esc(dep(p))}" required inputmode="decimal" autofocus></label>`,
+  async()=>{const q=Math.min(+$('#qP').value||0,dep(p));if(q>0)await muovi([{p:p.id,q:0,d:-q,tipo:'prelievo'}],'prelievo dal magazzino')});
+}
+function dlgConta(p){
+  apri(`<h2>Conta ${esc(p.nome)}</h2><p class="note">Scriva quanto c'è davvero.</p>
+   ${cucina(p)?`<label>Quanto c'è (${esc(p.unita)})<input id="qGd" type="number" step="any" min="0" required inputmode="decimal" value="${esc(Math.max(0,+p.giacenza||0))}"></label>`:`<div class="grid2" style="margin:0;gap:12px">
+   <label>In magazzino (${esc(p.unita)})<input id="qGd" type="number" step="any" min="0" required inputmode="decimal" value="${esc(dep(p))}"></label>
+   <label>Al bar (${esc(p.unita)})<input id="qGs" type="number" step="any" min="0" required inputmode="decimal" value="${esc(Math.max(0,srv(p)))}"></label></div>`}`,
+  async()=>{const nd=+$('#qGd').value||0,ns=+$('#qGs')?.value||0;const q=r3(nd+ns-(+p.giacenza||0)),d=r3(nd-dep(p));if(q||d)await muovi([{p:p.id,q,d,tipo:'rettifica'}],'inventario')},'Salva');
+}
+
+/* ---------- porta al bar (più prodotti insieme) ---------- */
+let PT={},msgP='';
+function renderPorta(){
+  if($('#portaL').contains(document.activeElement))return false;
+  const ps=prodotti().filter(p=>dep(p)>0&&!cucina(p));
+  for(const id in PT)if(!P[id]||dep(P[id])<=0)delete PT[id];
+  $('#portaL').innerHTML=ps.length?ps.map(p=>`<label class="riga" data-n="${esc(norm(p.nome))}"><span>${esc(p.nome)}<span class="note">in magazzino ${fmt(dep(p))} ${esc(p.unita)}</span></span><input type="number" step="any" min="0" max="${esc(dep(p))}" inputmode="decimal" data-p="${esc(p.id)}" value="${esc(PT[p.id]??'')}"></label>`).join(''):'<p class="msg">Il magazzino è vuoto: non c\'è niente da portare al bar.</p>';
+  filtraPorta();contaPorta();
+}
+function filtraPorta(){const q=norm($('#cercaP').value);for(const l of document.querySelectorAll('#portaL .riga'))l.hidden=!!q&&!l.dataset.n.includes(q)}
+function contaPorta(){const n=Object.values(PT).filter(v=>+v>0).length;scrivi($('#portaN'),n?quanti(n,'prodotto da registrare','prodotti da registrare'):msgP,!n&&!!msgP);$('#portaOk').disabled=!n}
+$('#portaL').addEventListener('input',e=>{const id=e.target.dataset.p;if(!id)return;if(e.target.value==='')delete PT[id];else PT[id]=e.target.value;msgP='';contaPorta()});
+$('#cercaP').addEventListener('input',filtraPorta);
+$('#portaOk').addEventListener('click',async()=>{
+  const b=$('#portaOk');b.disabled=true;document.activeElement?.blur();
+  try{
+    const righe=Object.entries(PT).filter(([id,v])=>P[id]&&+v>0).map(([id,v])=>({p:id,q:0,d:-Math.min(+v,dep(P[id])),tipo:'prelievo'}));
+    await muovi(righe,'prelievo dal magazzino');PT={};msgP=`Fatto: ${quanti(righe.length,'prodotto portato','prodotti portati')} al bar.`;renderPorta();
+  }catch(err){alert0(err);contaPorta()}
+});
+
+/* ---------- conta tutto ---------- */
+let I={},msgI='';
+function renderInv(force){
+  if(!force&&$('#tabI').contains(document.activeElement))return false;
+  const ps=prodotti(),cs=cats(ps);
+  const f=$('#filtroI'),cur=f.value;
+  f.innerHTML='<option value="">Tutte le categorie</option>'+cs.map(c=>`<option>${esc(c)}</option>`).join('');f.value=cs.includes(cur)?cur:'';
+  const q=norm($('#cercaI').value);
+  const vis=ps.filter(p=>(!q||norm(p.nome).includes(q))&&(!f.value||cat(p)===f.value));
+  $('#tabI tbody').innerHTML=vis.map(p=>{const e=I[p.id]||{d:dep(p),s:Math.max(0,srv(p))};return `<tr data-p="${esc(p.id)}"${I[p.id]?' style="background:var(--soft)"':''}><td><b>${esc(p.nome)}</b><div class="note">${esc(cat(p))} · ${esc(p.unita)}</div></td>
+    <td><input type="number" step="any" min="0" inputmode="decimal" data-k="d" value="${esc(e.d)}" style="max-width:120px" aria-label="In magazzino"></td>
+    <td>${cucina(p)?'<span class="note">cucina</span>':`<input type="number" step="any" min="0" inputmode="decimal" data-k="s" value="${esc(e.s)}" style="max-width:120px" aria-label="Al bar">`}</td>
+    <td class="n"><b data-t>${fmt(r3(+e.d+ +e.s))}</b> ${esc(p.unita)}</td></tr>`}).join('')||'<tr><td colspan="4" class="note">Nessun prodotto corrisponde alla ricerca.</td></tr>';
+  contaInv();
+}
+function contaInv(){const n=Object.keys(I).length;scrivi($('#invN'),n?quanti(n,'prodotto modificato','prodotti modificati')+', da salvare.':(msgI||'Nessuna modifica.'),!n&&!!msgI);$('#invOk').disabled=!n;$('#invAnn').hidden=!n}
+$('#tabI').addEventListener('input',e=>{
+  const tr=e.target.closest('tr[data-p]');if(!tr)return;const p=P[tr.dataset.p];if(!p)return;
+  const d=+tr.querySelector('[data-k=d]').value||0,sv=+tr.querySelector('[data-k=s]')?.value||0;
+  if(r3(d)===r3(dep(p))&&r3(sv)===r3(Math.max(0,srv(p)))){delete I[p.id];tr.style.background=''}else{I[p.id]={d,s:sv};tr.style.background='var(--soft)'}
+  tr.querySelector('[data-t]').textContent=fmt(r3(d+sv));msgI='';contaInv();
+});
+$('#cercaI').addEventListener('input',()=>renderInv(true));$('#filtroI').addEventListener('change',()=>renderInv(true));
+$('#invAnn').addEventListener('click',()=>{I={};renderInv(true)});
+$('#invOk').addEventListener('click',async e=>{
+  const b=e.target;b.disabled=true;b.textContent='Salvataggio…';
+  try{
+    const righe=Object.entries(I).filter(([id])=>P[id]).map(([id,v])=>({p:id,q:r3(v.d+v.s-(+P[id].giacenza||0)),d:r3(v.d-dep(P[id])),tipo:'rettifica'}));
+    const n=righe.length;await muovi(righe,'inventario');I={};msgI=`Salvato: ${quanti(n,'prodotto aggiornato','prodotti aggiornati')}.`;renderInv(true);
+  }catch(err){alert0(err);contaInv()}
+  b.textContent='Salva';b.disabled=!Object.keys(I).length;$('#invAnn').hidden=!Object.keys(I).length;
+});
+
+/* ---------- crea ordine ---------- */
+let O={};
+const proposta=p=>{const m=+p.scortaMin||0,g=Math.max(0,+p.giacenza||0);return Math.max(1,Math.ceil(m*2-g))};
+function renderOrd(){
+  if($('#ordL').contains(document.activeElement))return false;
+  const bassi=prodotti().filter(basso);
+  if(!bassi.length){$('#ordL').innerHTML='<p class="msg">Nessun prodotto sotto la scorta minima.</p>';return}
+  $('#ordL').innerHTML=cats(bassi).map(c=>`<div class="day"><h3>${esc(c)}</h3><div class="scroll"><table class="stack compatta ordine"><thead><tr><th>Prodotto</th><th>Ci sono</th><th>Minimo</th><th>Da ordinare</th></tr></thead><tbody>${bassi.filter(p=>cat(p)===c).map(p=>`<tr><td>${esc(p.nome)}</td><td class="n out">${fmt(p.giacenza)}</td><td class="n">${fmt(p.scortaMin)}</td><td><input type="number" step="any" min="0" inputmode="decimal" data-o="${esc(p.id)}" value="${esc(O[p.id]??proposta(p))}" style="max-width:110px"> ${esc(p.unita)}</td></tr>`).join('')}</tbody></table></div></div>`).join('')+
+  '<div class="row barra-ok"><button class="pri" id="ordCopia">Copia la lista</button></div><div id="ordT"></div>';
+}
+const testoOrdine=()=>{const bassi=prodotti().filter(basso);
+  return `ForoVivo, ordine del ${new Date().toLocaleDateString('it-IT')}\n`+cats(bassi).map(c=>`\n${c}\n`+bassi.filter(p=>cat(p)===c).map(p=>{const q=+(O[p.id]??proposta(p));return q>0?`- ${p.nome}: ${fmt(q)} ${p.unita}`:''}).filter(Boolean).join('\n')).join('\n')};
+$('#ordL').addEventListener('input',e=>{const id=e.target.dataset.o;if(id)O[id]=+e.target.value||0});
+$('#ordL').addEventListener('click',async e=>{
+  if(e.target.id!=='ordCopia')return;const t=testoOrdine();
+  try{await navigator.clipboard.writeText(t);e.target.textContent='Lista copiata';setTimeout(()=>e.target.textContent='Copia la lista',2000)}
+  catch{$('#ordT').innerHTML=`<p class="note">Copi il testo qui sotto:</p><textarea readonly style="width:100%;min-height:220px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${esc(t)}</textarea>`;$('#ordT textarea').select()}
+});
+
+/* ---------- movimenti ---------- */
+async function muovi(righe,fonte,rif='',extra){
+  righe=righe.map(r=>({...r,d:r3(r.d||0)})).filter(r=>P[r.p]&&(r.q||r.d));
+  if(!righe.length)return;
+  const tot={},td={};for(const r of righe){tot[r.p]=(tot[r.p]||0)+r.q;td[r.p]=(td[r.p]||0)+r.d}
+  const b=fb.writeBatch(db.fs);
+  for(const id in tot){
+    // il magazzino non scende sotto zero; in cucina non c'è il bar, quindi quello che c'è sta tutto in magazzino
+    const dd=cucina(P[id])?r3(Math.max(0,r3((+P[id].giacenza||0)+tot[id]))-dep(P[id])):Math.max(-dep(P[id]),r3(td[id]));
+    b.update(db.ref('prodotti/'+id),{giacenza:fb.increment(r3(tot[id])),dep:fb.increment(dd)});
+    P[id]={...P[id],giacenza:r3((+P[id].giacenza||0)+tot[id]),dep:r3(dep(P[id])+dd)};
+  }
+  const g=oggi(),t=Date.now();
+  const nuove=righe.map(r=>({t,id:Math.random().toString(36).slice(2,9),p:r.p,nome:P[r.p].nome,unita:P[r.p].unita,q:r3(r.q),d:r.d,tipo:r.tipo,fonte,rif}));
+  b.set(db.ref('movimenti/'+g),{giorno:g,righe:fb.arrayUnion(...nuove)},{merge:true});
+  if(extra)extra(b);
+  db.invia(b.commit());
+  renderAll();
+}
+function renderFatture(){
+  const f={};
+  for(const d of M)for(const r of d.righe||[])if(r.fonte==='fattura'&&r.q>0){const k=d.giorno+'|'+(r.rif||'');(f[k]=f[k]||{g:d.giorno,rif:r.rif||'Fattura senza fornitore',n:0}).n++}
+  const l=Object.values(f).sort((a,b)=>b.g.localeCompare(a.g)).slice(0,10);
+  $('#ultimeF').innerHTML=l.length?l.map(x=>`<div class="uscita"><span>${esc(x.rif)}<span class="note">${esc(giorno(x.g))}</span></span><span class="tag">${quanti(x.n,'prodotto','prodotti')}</span></div>`).join(''):'Nessuna fattura negli ultimi 31 giorni.';
+}
+function renderMov(){
+  renderFatture();
+  if(!M.length){$('#movs').innerHTML='<p class="msg">Nessun movimento registrato.</p>';return}
+  $('#movs').innerHTML=M.map(d=>`<div class="day"><h3>${esc(giorno(d.giorno))}</h3><div class="scroll"><table class="stack"><thead><tr><th>Ora</th><th>Prodotto</th><th>Quantità</th><th>Origine</th><th></th></tr></thead><tbody>${
+    [...(d.righe||[])].reverse().map(r=>`<tr><td>${new Date(r.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.nome)}</td><td class="n ${r.q>0?'in':r.q<0?'out':''}">${r.q?(r.q>0?'+':'')+fmt(r.q)+' '+esc(r.unita):fmt(Math.abs(r.d))+' '+esc(r.unita)+(r.d<0?' dal magazzino al bar':' dal bar al magazzino')}${r.q&&r.d?`<div class="note">magazzino ${r.d>0?'+':''}${fmt(r.d)}</div>`:''}</td><td>${esc(r.fonte)}${r.rif?' · '+esc(r.rif):''}</td><td>${r.fonte==='annullamento'?'':d.ann?.[r.id]?'<span class="note">Annullato</span>':`<button class="sm ghost" data-g="${esc(d.giorno)}" data-m="${esc(r.id)}">Annulla</button>`}</td></tr>`).join('')}</tbody></table></div></div>`).join('');
+}
+$('#movs').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-m]');if(!b)return;
+  const gd=M.find(d=>d.giorno===b.dataset.g),r=gd?.righe.find(x=>x.id===b.dataset.m);if(!r||gd.ann?.[r.id])return;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confermi?';return}
+  b.disabled=true;await muovi([{p:r.p,q:-r.q,d:-(r.d||0),tipo:'rettifica'}],'annullamento',r.fonte+(r.rif?' · '+r.rif:''),bt=>bt.set(db.ref('movimenti/'+gd.giorno),{ann:{[r.id]:Date.now()}},{merge:true}));
+});
+
+/* ---------- lettura file ---------- */
+const lib=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('libreria non caricata'));document.head.append(s)});
+async function pdfjs(){if(!window.pdfjsLib){await lib('lib/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js'}return pdfjsLib}
+async function xlsx(){if(!window.XLSX)await lib('lib/xlsx.full.min.js');return XLSX}
+// restituisce {testo} oppure {immagini}
+async function leggi(file){
+  const n=file.name.toLowerCase();
+  if(file.type.startsWith('image/'))return{immagini:[file]};
+  if(n.endsWith('.pdf')){
+    const lib=await pdfjs(),doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;
+    let t='';const imgs=[],items=[];
+    for(let i=1;i<=Math.min(doc.numPages,40);i++){
+      const pg=await doc.getPage(i),c=await pg.getTextContent();
+      let y=null;for(const it of c.items){const yy=Math.round(it.transform[5]);t+=(y!==null&&yy!==y?'\n':' ')+it.str;y=yy;if(it.str.trim())items.push({s:it.str.trim(),x:it.transform[4],y:it.transform[5],p:i})}t+='\n';
+    }
+    if(t.replace(/\s/g,'').length>40)return{testo:t,items};
+    for(let i=1;i<=Math.min(doc.numPages,4);i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1.6}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;imgs.push(await new Promise(r=>cv.toBlob(r,'image/png')))}
+    return{immagini:imgs};
+  }
+  if(/\.(xlsx|xls)$/.test(n)){const X=await xlsx(),wb=X.read(await file.arrayBuffer());return{testo:wb.SheetNames.map(s=>X.utils.sheet_to_csv(wb.Sheets[s],{FS:';'})).join('\n'),tabella:true}}
+  if(n.endsWith('.p7m')){const b=new Uint8Array(await file.arrayBuffer());let s='';for(const x of b)s+=String.fromCharCode(x);const m=s.match(/<\?xml[\s\S]*?<\/[\w]*:?FatturaElettronica>/)||s.match(/<[\w]*:?FatturaElettronica[\s\S]*?<\/[\w]*:?FatturaElettronica>/);if(m){try{return{testo:decodeURIComponent(escape(m[0]))}}catch{return{testo:m[0]}}}return{testo:s.replace(/[^\x20-\x7e\n]/g,' ')}}
+  const t=await file.text();return{testo:t,tabella:/\.(csv|txt)$/.test(n)};
+}
+function prepDrop(zona,input,fn0){
+  const multi=input.multiple,fn=fl=>multi?fn0([...fl]):fn0(fl[0]);
+  zona.onclick=()=>input.click();zona.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click()}};
+  zona.ondragover=e=>{e.preventDefault();zona.classList.add('over')};zona.ondragleave=()=>zona.classList.remove('over');
+  zona.ondrop=e=>{e.preventDefault();zona.classList.remove('over');if(e.dataTransfer.files[0])fn(e.dataTransfer.files)};
+  input.onchange=()=>{if(input.files[0])fn(input.files);input.value=''};
+  zona.prendi=fn;
+}
+$('#fotoF').onclick=()=>$('#fotoFi').click();
+$('#fotoFi').onchange=e=>{const i=e.target;if(i.files[0])$('#dropF').prendi(i.files);i.value=''};
+$('#copiaLink').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('#linkApp').textContent);b.textContent='Link copiato';setTimeout(()=>b.textContent='Copia il link',2000)}catch{getSelection().selectAllChildren($('#linkApp'))}};
+const elencoProd=()=>prodotti().map(p=>`${p.id} | ${p.nome} | ${p.unita}`).join('\n');
+async function chiedi(prompt,immagini){
+  if(!ai)throw new Error('la lettura automatica non è attiva: inserisca i dati a mano');
+  const o={modelTier:'default'};if(immagini?.length)o.images=immagini;
+  return await ai.json(prompt,o);
+}
+
+/* ---------- fattura ---------- */
+function fatturaXML(t){
+  if(!/FatturaElettronica/.test(t))return null;
+  const x=new DOMParser().parseFromString(t,'application/xml');
+  const tag=(el,n)=>el.getElementsByTagNameNS('*',n)[0]?.textContent?.trim()||'';
+  const ced=x.getElementsByTagNameNS('*','CedentePrestatore')[0];
+  const forn=ced?(tag(ced,'Denominazione')||(tag(ced,'Nome')+' '+tag(ced,'Cognome')).trim()):'';
+  const righe=[...x.getElementsByTagNameNS('*','DettaglioLinee')].map(l=>({descr:tag(l,'Descrizione'),qta:+tag(l,'Quantita')||1,um:tag(l,'UnitaMisura'),prezzo:+tag(l,'PrezzoUnitario')||0})).filter(r=>r.descr&&r.prezzo>=0);
+  return{fornitore:forn,numero:tag(x,'Numero'),data:tag(x,'Data'),righe};
+}
+// Fattura PDF con testo (non elettronica): una riga è valida se contiene tre numeri con quantità × prezzo = importo.
+const numIt=t=>{t=String(t).replace(/[€\s]/g,'');if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)||/^-?\d+,\d+$/.test(t))return +t.replace(/\./g,'').replace(',','.');if(/^-?\d+(\.\d+)?$/.test(t))return +t;return null};
+const UM=/^(pz|pezzi|nr|n|ct|cartoni?|conf|cf|kg|lt|l|bt|bott|fs|fusti?|cs|casse?)\.?$/i;
+function fatturaPDF(c){
+  if(!c.items?.length)return null;
+  const file=[];for(const it of c.items){const r=file.find(r=>r.p===it.p&&Math.abs(r.y-it.y)<3);if(r)r.v.push(it);else file.push({p:it.p,y:it.y,v:[it]})}
+  const righe=[];
+  for(const r of file){
+    const v=r.v.sort((a,b)=>a.x-b.x),n=v.map(x=>({x,n:numIt(x.s)})).filter(o=>o.n!==null);
+    let best=null;
+    for(let i=0;i<n.length;i++)for(let j=i+1;j<n.length;j++)for(let k=j+1;k<n.length;k++){const q=n[i].n,p=n[j].n,a=n[k].n;if(q>0&&p>0&&a>0&&Math.abs(q*p-a)<=Math.max(.02,a*.005)&&(!best||k>best[2]))best=[i,j,k]}
+    if(!best)continue;
+    const testi=v.filter(x=>x.x<n[best[0]].x.x&&numIt(x.s)===null);
+    const um=testi.find(x=>UM.test(x.s));
+    const parole=testi.filter(x=>x!==um&&!(/^[A-Z0-9][A-Z0-9.\/_-]*$/.test(x.s)&&!/\s/.test(x.s)&&testi.length>1));
+    const descr=parole.map(x=>x.s).join(' ').trim();
+    if(descr&&!/^(totale|imponibile|iva)/i.test(descr))righe.push({descr,qta:n[best[0]].n,um:um?.s||'',prezzo:n[best[1]].n});
+  }
+  if(!righe.length)return null;
+  const t=c.testo,num=t.match(/fattura\s*(?:n\.?|nr\.?|numero|n°)?\s*[:°.]?\s*([A-Z0-9\/\-]*\d[A-Z0-9\/\-]*)/i),dt=t.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+  const prima=c.items.filter(x=>x.p===1).sort((a,b)=>b.y-a.y||a.x-b.x).find(x=>/[a-z]{3}/i.test(x.s)&&!/fac-simile|fattura/i.test(x.s));
+  return{fornitore:prima?.s||'',numero:num?.[1]||'',data:dt?dt[3]+'-'+pad(+dt[2])+'-'+pad(+dt[1]):'',righe};
+}
+// il prodotto con più parole in comune, confrontate per radice (rustiche = rustica), con i numeri del formato (25, 50) compresi
+function somiglia(descr){
+  const rad=s=>/\d/.test(s)?s:s.slice(0,5),tok=s=>[...new Set(norm(s).split(' ').filter(x=>x.length>2||/\d/.test(x)).map(rad))];
+  const w=new Set(tok(descr));let best=null,bs=0,bn=0;
+  for(const p of prodotti()){const pw=tok(p.nome),n=pw.filter(s=>w.has(s)).length,sc=n/Math.max(pw.length,1);if(sc>bs||(sc===bs&&n>bn)){bs=sc;bn=n;best=p}}
+  return bs>=.5?best.id:'';
+}
+const indovina=descr=>A[norm(descr)]||{p:somiglia(descr),f:1};
+// per le voci del report il suggerimento è più severo: il nome del prodotto deve stare tutto nella voce (parole confrontate
+// sulle prime 6 lettere), i numeri del formato devono coincidere e il prodotto deve coprire almeno il 40% della voce
+function voceProdotto(voce){
+  const tok=s=>norm(s).replace(/(\d)([a-z])/g,'$1 $2').replace(/([a-z])(\d)/g,'$1 $2').split(' ').filter(x=>x.length>2||/\d/.test(x));
+  const parti=s=>{const t=tok(s);return{a:[...new Set(t.filter(x=>!/\d/.test(x)).map(x=>x.slice(0,6)))],n:t.filter(x=>/\d/.test(x))}};
+  const v=parti(voce),va=new Set(v.a),vn=new Set(v.n);let best='',bs=0;
+  for(const p of prodotti()){
+    const q=parti(p.nome);
+    if(!q.a.length||!q.a.every(x=>va.has(x))||q.a.length/va.size<.4||(vn.size&&q.n.some(x=>!vn.has(x))))continue;
+    const sc=q.a.length+q.n.length/10;if(sc>bs){bs=sc;best=p.id}
+  }
+  return best;
+}
+// a peso, a litri o al calice la quantità per pezzo venduto non è 1 (es. 0,007 kg di caffè): va scritta
+const sfuso=p=>/^(kg|litri|l|lt)$/i.test(p?.unita||'');
+const perPezzo=(id,voce)=>sfuso(P[id])||/\b(calic[ei]|bicchier[ei])\b/i.test(norm(voce))?0:1;
+let F=null;
+prepDrop($('#dropF'),$('#fileF'),async file=>{
+  const out=$('#outF');out.innerHTML='<p class="msg">'+corre('Lettura della fattura in corso…')+'</p>';
+  try{
+    const c=await leggi(file);let f=c.testo?fatturaXML(c.testo):null;
+    if(!f)f=fatturaPDF(c);
+    if(!f){
+      const v=await chiedi(`Sei l'assistente di magazzino di un ristorante italiano. Dal documento allegato (fattura o bolla di consegna) estrai le righe di merce. Prodotti già in magazzino (id | nome | unità):\n${elencoProd()||'(nessuno)'}\n\nRispondi solo con JSON: {"fornitore":string,"numero":string,"data":"AAAA-MM-GG","righe":[{"descr":string,"qta":number,"um":string,"prodotto":id del prodotto in magazzino corrispondente oppure "","pezzi":numero di unità di magazzino contenute in una unità della riga (es. cartone da 12 bottiglie = 12, altrimenti 1)}]}. Escludi spese di trasporto, cauzioni e sconti.${c.testo?'\n\nDOCUMENTO:\n'+c.testo.slice(0,60000):''}`,c.immagini);
+      f={fornitore:v.fornitore||'',numero:v.numero||'',data:v.data||'',righe:(v.righe||[]).map(r=>({descr:String(r.descr||''),qta:+r.qta||0,um:String(r.um||''),ai:{p:P[r.prodotto]?r.prodotto:'',f:+r.pezzi||1}}))};
+    }
+    // «ok» = abbinamento già confermato in una fattura precedente: la riga si mostra chiusa
+    for(const r of f.righe){const a=A[norm(r.descr)],g=a||r.ai||indovina(r.descr);r.p=g.p;r.f=g.f||1;r.ok=!!a&&(!a.p||!!P[a.p])}
+    // suggerimenti automatici per le righe senza abbinamento
+    const mancanti=f.righe.filter(r=>!r.p&&!r.ok);
+    if(mancanti.length&&ai&&prodotti().length){try{const v=await chiedi(`Abbina ogni riga di fattura a un prodotto del magazzino di un ristorante. Prodotti (id | nome | unità):\n${elencoProd()}\n\nRighe:\n${mancanti.map((r,i)=>i+') '+r.descr+' | '+r.qta+' '+r.um).join('\n')}\n\nRispondi solo con JSON: [{"i":numero riga,"prodotto":id oppure "" se nessuno corrisponde,"pezzi":unità di magazzino per unità di riga}]`);for(const a of v||[]){const r=mancanti[a.i];if(r&&P[a.prodotto]){r.p=a.prodotto;r.f=+a.pezzi||1}}}catch{}}
+    F=f;renderFattura();
+  }catch(err){out.innerHTML=`<p class="msg err">Non sono riuscito a leggere la fattura: ${esc(err.message||err)}</p>`}
+});
+function rigaF(r,i){
+  const pr=P[r.p],car=pr?`+${fmt(r.qta*r.f)} ${esc(pr.unita)}`:'';
+  if(r.ok&&!r.edit)return `<div class="rf" data-i="${i}"><div><b>${esc(r.descr)}</b><span class="note">${pr?`${esc(pr.nome)} · <span class="in">${car}</span>`:'Non caricata'}</span></div><button type="button" class="sm ghost" data-a="cambia">Cambia</button></div>`;
+  return `<div class="rf chk" data-i="${i}"><div><b>${esc(r.descr)}</b><span class="note">${fmt(r.qta)} ${esc(r.um)}${pr?'':' · da abbinare'}</span></div>
+   <select data-k="p" aria-label="Prodotto per ${esc(r.descr)}"><option value="">Non caricare</option><option value="+">+ Nuovo prodotto</option>${opzProdotti(r.p)}</select>
+   <div class="row" style="justify-content:space-between"><label class="pz">Pezzi per unità<input data-k="f" type="number" step="any" min="0" value="${esc(r.f)}"></label><b class="in">${car}</b></div></div>`;
+}
+function renderFattura(){
+  const f=F;if(!f){$('#outF').innerHTML='';return}
+  const idx=f.righe.map((r,i)=>i).sort((a,b)=>f.righe[a].ok-f.righe[b].ok);
+  const nv=f.righe.filter(r=>!r.ok).length,nc=f.righe.filter(r=>P[r.p]).length;
+  $('#outF').innerHTML=`<h2 style="margin-top:8px">${esc(f.fornitore||'Fornitore non indicato')}</h2>
+   <p class="note" style="margin:4px auto 8px">${f.numero?'Fattura '+esc(f.numero):'Fattura'}${f.data?' del '+esc(dataF(f.data)):''} · ${nv?quanti(nv,'riga da controllare','righe da controllare'):'righe già abbinate'}</p>
+   <div class="righeF">${idx.map(i=>rigaF(f.righe[i],i)).join('')}</div>
+   <div class="row" style="margin-top:14px"><button type="button" class="ghost" id="fAnn">Annulla</button><button class="pri" id="fOk"${nc?'':' disabled'}>Carica in magazzino</button></div>`;
+}
+$('#outF').addEventListener('change',e=>{
+  const row=e.target.closest('[data-i]');if(!row)return;const r=F.righe[row.dataset.i];
+  if(e.target.dataset.k==='p'){
+    if(e.target.value==='+'){const prima=new Set(Object.keys(P));dlgProdotto();dlg.addEventListener('close',()=>{const nuovo=Object.keys(P).find(k=>!prima.has(k));if(nuovo)r.p=nuovo;renderFattura()},{once:true});return}
+    r.p=e.target.value;
+  }
+  if(e.target.dataset.k==='f')r.f=+e.target.value||0;
+  renderFattura();
+});
+$('#outF').addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.a==='cambia'){F.righe[t.closest('[data-i]').dataset.i].edit=true;renderFattura();return}
+  if(t.id==='fAnn'){F=null;renderFattura()}
+  if(t.id==='fOk'){
+    t.disabled=true;t.textContent='Carico in corso…';
+    try{
+      const rif=[F.fornitore,F.numero&&'fatt. '+F.numero].filter(Boolean).join(' · ');
+      await muovi(F.righe.filter(r=>P[r.p]).map(r=>({p:r.p,q:r.qta*r.f,d:r.qta*r.f,tipo:'carico'})),'fattura',rif);
+      for(const r of F.righe){const k=norm(r.descr),v={k,p:P[r.p]?r.p:'',f:r.f,descr:r.descr},a=A[k];if(k&&(!a||a.p!==v.p||a.f!==v.f)){await db.doc('alias/'+slug(k).slice(0,60)).set(v).catch(()=>{});A[k]=v}}
+      const n=F.righe.filter(r=>P[r.p]).length;F=null;$('#outF').innerHTML=`<p class="msg">${fatto(`Fattura caricata: ${quanti(n,'prodotto aggiornato','prodotti aggiornati')}, merce messa in magazzino.`)}</p>`;
+    }catch(err){t.disabled=false;t.textContent='Carica in magazzino';alert0(err)}
+  }
+});
+function alert0(err){const m=document.createElement('p');m.className='msg err';m.textContent='Operazione non riuscita: '+(err?.message||err);$('main').prepend(m);setTimeout(()=>m.remove(),6000)}
+
+/* ---------- report della sera ---------- */
+function righeTabella(t){
+  const rows=t.split(/\r?\n/).map(l=>l.split(/[;\t]|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c=>c.replace(/^"|"$/g,'').trim())).filter(r=>r.some(Boolean));
+  const h=rows.findIndex(r=>r.some(c=>/^(q(ua)?n?t|q\.?t[aà]|pezzi|venduti|n\.?\s*$)/i.test(c))&&r.some(c=>/prodott|descri|articol|nome|voce|piatto/i.test(c)));
+  if(h<0)return null;
+  const H=rows[h],ci=H.findIndex(c=>/prodott|descri|articol|nome|voce|piatto/i.test(c)),qi=H.findIndex(c=>/^(q(ua)?n?t|q\.?t[aà]|pezzi|venduti|n\.?\s*$)/i.test(c));
+  const out=[];for(const r of rows.slice(h+1)){const v=+String(r[qi]||'').replace(/\./g,'').replace(',','.');if(r[ci]&&v>0&&!/^totale/i.test(r[ci]))out.push({voce:r[ci],qta:v})}
+  return out.length?out:null;
+}
+let V=null;
+// una voce del report si riconosce anche se iPratico mette gli spazi in modo diverso (es. «75cl» e «75 cl»)
+const link=v=>{const k=norm(v);if(L[k])return L[k];const c=k.replace(/ /g,'');return c?Object.values(L).find(l=>(l.k||norm(l.voce)).replace(/ /g,'')===c):undefined};
+// Lettura diretta del PDF «Report vendite» di iPratico: colonne Nome | Quantità | Importo | Sconto | Valore lordo.
+// Ogni riga di nome (anche su più righe) viene assegnata alla quantità più vicina in altezza nella stessa pagina.
+const MESI={gen:1,feb:2,mar:3,apr:4,mag:5,giu:6,lug:7,ago:8,set:9,ott:10,nov:11,dic:12};
+function reportIPratico(c){
+  if(!c.items||!/REPORT PRODOTTI/i.test(c.testo))return null;
+  const it=c.items,ord=(a)=>a.p*1e6-a.y;
+  const ini=it.find(x=>/^REPORT PRODOTTI$/i.test(x.s));if(!ini)return null;
+  const fine=it.find(x=>ord(x)>ord(ini)&&/^(REPORT VARIANTI|ADDEBITI)$/i.test(x.s));
+  const zona=it.filter(x=>ord(x)>ord(ini)&&(!fine||ord(x)<ord(fine)));
+  const hq=zona.find(x=>/^Quantit/i.test(x.s)),hi=zona.find(x=>/^Importo$/i.test(x.s));if(!hq||!hi)return null;
+  const qta=zona.filter(x=>/^\d+$/.test(x.s)&&x.x>=hq.x-25&&x.x<hi.x-5).map(x=>({...x,nome:[]}));
+  // le righe del nome che distano meno di una riga e mezza formano un blocco (una cella); il blocco va alla quantità più vicina al suo centro
+  const nomi=zona.filter(x=>x.x<hq.x-10&&x!==hq&&!/^Nome$/i.test(x.s)).sort((a,b)=>a.p-b.p||b.y-a.y||a.x-b.x);
+  const ys=[];for(let i=1;i<nomi.length;i++){const g=nomi[i-1].y-nomi[i].y;if(nomi[i].p===nomi[i-1].p&&g>2)ys.push(g)}
+  const soglia=(ys.length?Math.min(...ys):14)*1.45;const blocchi=[];
+  for(const x of nomi){const b=blocchi.at(-1),u=b?.at(-1);if(u&&u.p===x.p&&u.y-x.y<soglia)b.push(x);else blocchi.push([x])}
+  for(const b of blocchi){const cy=(b[0].y+b.at(-1).y)/2;let best=null,d=1e9;for(const q of qta)if(q.p===b[0].p&&Math.abs(q.y-cy)<d){d=Math.abs(q.y-cy);best=q}if(best&&d<60)best.nome.push(...b)}
+  const righe=qta.filter(q=>q.nome.length).map(q=>({voce:q.nome.sort((a,b)=>b.y-a.y||a.x-b.x).map(x=>x.s).join(' ').replace(/\s+/g,' ').trim(),qta:+q.s}));
+  const lab=it.find(x=>/^Coperti serviti$/i.test(x.s));let coperti=null;
+  if(lab){const v=it.filter(x=>x.p===lab.p&&x.x>lab.x&&Math.abs(x.y-lab.y)<8&&/^\d+$/.test(x.s));if(v.length)coperti=+v[0].s}
+  const m=c.testo.match(/a:\s*(\d{1,2})\s+([a-z]{3})\w*\s+(\d{4})/i);const data=m&&MESI[m[2].toLowerCase()]?m[3]+'-'+pad(MESI[m[2].toLowerCase()])+'-'+pad(+m[1]):'';
+  return righe.length?{righe,coperti,data}:null;
+}
+prepDrop($('#dropR'),$('#fileR'),async files=>{
+  const out=$('#outR');
+  try{
+    const tutte={};let extra={coperti:null};
+    for(const [i,file] of files.entries()){
+      out.innerHTML=`<p class="msg">${corre(`Lettura del report in corso${files.length>1?` (file ${i+1} di ${files.length})`:''}…`)}</p>`;
+      const c=await leggi(file);let righe=c.tabella?righeTabella(c.testo):null;
+      const ip=reportIPratico(c);if(ip){righe=ip.righe;if(ip.coperti)extra.coperti=ip.coperti;if(ip.data)$('#rData').value=ip.data}
+      if(!righe){
+        const v=await chiedi(`Questo è il report di fine giornata del registratore di cassa iPratico di un ristorante (può essere una foto di una sola parte del report). Nella tabella dei prodotti ogni riga ha: nome del prodotto, quantità venduta, importo in euro, sconto in euro. Estrai ogni prodotto con la quantità venduta (il numero di pezzi della seconda colonna, non gli importi in euro); il numero può essere stampato un po' più in basso del nome, abbinalo alla riga giusta. Scrivi il nome esattamente come stampato. La riga "COPERTO *" indica il numero di coperti: mettila come voce "Coperto". Ignora le righe tagliate a metà dal bordo della foto, le sezioni REPORT VARIANTI e ADDEBITI, i totali, i reparti e i metodi di pagamento.\nRispondi solo con JSON: {"data":"AAAA-MM-GG" o "","coperti":numero di coperti o null,"righe":[{"voce":string,"qta":number}]}${c.testo?'\n\nREPORT:\n'+c.testo.slice(0,60000):''}`,c.immagini);
+        righe=(v.righe||[]).map(r=>({voce:String(r.voce||'').trim(),qta:+r.qta||0})).filter(r=>r.voce&&r.qta>0);
+        if(/^\d{4}-\d\d-\d\d$/.test(v.data||''))$('#rData').value=v.data;
+        if(+v.coperti)extra.coperti=Math.max(extra.coperti||0,+v.coperti);
+      }
+      for(const r of righe)if(/^copert/.test(norm(r.voce)))r.voce='Coperto';
+      // nello stesso file si sommano le righe ripetute; tra foto diverse dello stesso report si tiene il valore più alto, così una riga fotografata due volte non conta doppio
+      const m={};for(const r of righe){const k=norm(r.voce);m[k]=m[k]||{voce:r.voce,qta:0};m[k].qta+=r.qta}
+      for(const k in m){if(!tutte[k]||tutte[k].qta<m[k].qta)tutte[k]=m[k]}
+    }
+    const righe=Object.values(tutte);
+    if(!righe.length)throw new Error('nel file non ho trovato prodotti venduti');
+    const cop=righe.filter(r=>r.voce==='Coperto').reduce((a,r)=>a+r.qta,0);
+    if(cop)extra.coperti=cop;
+    V={nome:files.map(f=>f.name).join(', '),...extra,righe:righe.map(r=>({...r,nuovo:link(r.voce)?null:{p:'',q:1}}))};
+    renderReport();
+  }catch(err){out.innerHTML=`<p class="msg err">Non sono riuscito a leggere il report: ${esc(err.message||err)}</p>`}
+});
+// divide le voci del report: quelle che scaricano prodotti, quelle nuove da decidere, quelle che non scaricano niente
+function analisi(){
+  const tot={},da={},ign=[],nuove=[];
+  const add=(p,q,r)=>{tot[p]=(tot[p]||0)+q;(da[p]=da[p]||[]).push(r.voce+'\u00a0×'+fmt(r.qta))};
+  V.righe.forEach((r,i)=>{
+    const l=link(r.voce);
+    if(!l){r.nuovo=r.nuovo||{p:'',q:1};nuove.push(i);if(P[r.nuovo.p]&&r.nuovo.q>0)add(r.nuovo.p,r.qta*r.nuovo.q,r);return}
+    const xs=l.ignora?[]:(l.righe||[]).filter(x=>P[x.p]&&x.q);
+    if(!xs.length){ign.push(r);return}
+    for(const x of xs)add(x.p,r.qta*x.q,r);
+  });
+  return{tot,da,ign,nuove};
+}
+const consumi=()=>analisi().tot;
+// il report non si ridisegna dentro un altro disegno: un campo attivo tolto dalla pagina manda ancora «change»
+var ridisegno=false;
+function renderReport(){if(ridisegno)return;ridisegno=true;try{disegnaReport()}finally{ridisegno=false}}
+function disegnaReport(){
+  if(!V){$('#outR').innerHTML='';return}
+  const g=$('#rData').value,gia=R.find(x=>x.data===g),{tot,da,ign,nuove}=analisi(),ids=Object.keys(tot);
+  const dalDep=p=>Math.min(dep(P[p]),Math.max(0,tot[p]-Math.max(0,srv(P[p]))));
+  const decisa=r=>r.nuovo.p==='-'||(P[r.nuovo.p]&&r.nuovo.q>0);
+  const scelte=nuove.filter(i=>decisa(V.righe[i])).length,aperte=nuove.filter(i=>!V.righe[i].nuovo.p).length;
+  const sug=r=>{if(r.nuovo.p)return '';const id=voceProdotto(r.voce);return id?`<button type="button" class="sm ghost" data-sug="${esc(id)}" style="color:var(--gold)">${esc(P[id].nome)}?</button>`:''};
+  $('#outR').innerHTML=`<div class="card">
+   <h2>${esc(g?giorno(g):'Giornata non indicata')}</h2>
+   <div class="row"><span class="tag">${V.righe.length} voci lette</span>${V.coperti?`<span class="tag">${quanti(+V.coperti,'coperto','coperti')}</span>`:''}</div>
+   ${gia?'<p class="msg err">Questa giornata è già stata scaricata: confermando, verrà scaricata una seconda volta.</p>':''}
+   ${nuove.length?`<h3>${quanti(nuove.length,'voce nuova','voci nuove')}</h3><p class="note" style="margin:0">Scelga cosa scarica ogni voce: verrà ricordato.</p>
+    <div class="nuove">${nuove.map(i=>{const r=V.righe[i];return `<div class="nv" data-i="${i}"><div><b>${esc(r.voce)}</b> <span class="note">venduti ${fmt(r.qta)}</span></div>
+     <div class="row"><select data-k="p" aria-label="Cosa scarica ${esc(r.voce)}"><option value="">Da decidere</option><option value="-"${r.nuovo.p==='-'?' selected':''}>Non scarica niente</option>${opzProdotti(r.nuovo.p)}</select>${P[r.nuovo.p]?`<label class="pz${r.nuovo.q>0?'':' vuoto'}">per pezzo<input data-k="q" type="number" step="any" min="0" inputmode="decimal" value="${r.nuovo.q>0?esc(r.nuovo.q):''}" placeholder="${/kg/i.test(P[r.nuovo.p].unita)?'es. 0,007':sfuso(P[r.nuovo.p])?'es. 0,04':'es. 0,2'}">${esc(P[r.nuovo.p].unita)}</label>`:sug(r)}</div></div>`}).join('')}</div>
+    ${aperte?`<div><button type="button" class="sm" id="rIgn">${aperte===nuove.length?(aperte===1?'Segna: non scarica niente':'Segna tutte: non scaricano niente'):(aperte===1?'Segna l\'ultima: non scarica niente':'Segna le altre '+aperte+': non scaricano niente')}</button></div>`:''}`:''}
+   <h3>Cosa esce dall'inventario</h3>
+   ${ids.length?`<div class="righe">${perCategoria(ids).map(([c,ps])=>`<p class="note gruppoU"><b>${esc(c)}</b></p>${ps.map(p=>`<div class="uscita"><span>${esc(P[p].nome)}<span class="note">${esc(da[p].join(', '))}${dalDep(p)>0&&!cucina(P[p])?' · '+fmt(dalDep(p))+' dal magazzino':''}</span></span><b class="out">−${fmt(tot[p])} ${esc(P[p].unita)}</b></div>`).join('')}`).join('')}</div>`:'<p class="note" style="margin:0">Niente: nessuna voce è collegata a un prodotto.</p>'}
+   ${ign.length?`<details style="margin:0"><summary>${quanti(ign.length,'voce non scarica niente','voci non scaricano niente')}</summary>${[...new Set(ign.map(r=>sezione(link(r.voce))))].sort(ordSez).map(g=>{const rs=ign.filter(r=>sezione(link(r.voce))===g);return `<p class="note" style="margin:6px 0 0"><b>${esc(g)}</b> (${fmt(rs.reduce((a,r)=>a+r.qta,0))}): ${esc(rs.map(r=>r.voce+' ×'+fmt(r.qta)).join(', '))}</p>`}).join('')}</details>`:''}
+   <div class="row"><button type="button" class="ghost" id="rAnn">Annulla</button><button class="pri" id="rOk"${V.salvando||!(ids.length||scelte)?' disabled':''}>${V.salvando?'Salvataggio…':ids.length?'Scarica dall\'inventario':'Salva le scelte'}</button></div></div>`;
+}
+$('#rData').addEventListener('change',renderReport);
+// la quantità si aggiorna a ogni cifra: su iPhone, toccando un pulsante, il campo resta attivo e «change» non arriva
+$('#outR').addEventListener('input',e=>{if(!V)return;const d=e.target.closest('[data-i]');if(d&&e.target.dataset.k==='q')V.righe[d.dataset.i].nuovo.q=+e.target.value||0});
+// mentre si preme un pulsante del report la pagina non si ridisegna: altrimenti il tocco su «Scarica dall'inventario» andrebbe perso
+let premuto=false;
+$('#outR').addEventListener('pointerdown',e=>{premuto=!!e.target.closest('button')},true);
+for(const t of ['pointerup','pointercancel'])addEventListener(t,()=>{premuto=false},true);
+$('#outR').addEventListener('change',e=>{
+  if(!V)return;const d=e.target.closest('[data-i]');if(!d)return;const r=V.righe[d.dataset.i];
+  if(e.target.dataset.k==='p'){r.nuovo.p=e.target.value;r.nuovo.q=perPezzo(r.nuovo.p,r.voce)}
+  if(e.target.dataset.k==='q'){r.nuovo.q=+e.target.value||0;if(premuto)return}
+  renderReport();
+});
+$('#outR').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sug){const r=V.righe[b.closest('[data-i]').dataset.i];r.nuovo.p=b.dataset.sug;r.nuovo.q=perPezzo(r.nuovo.p,r.voce);renderReport();return}
+  if(b.id==='rIgn'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tocchi di nuovo per confermare';return}for(const r of V.righe)if(!link(r.voce)&&r.nuovo&&!r.nuovo.p)r.nuovo.p='-';renderReport();return}
+  if(b.id==='rAnn'){V=null;renderReport();return}
+  if(b.id==='rOk'){
+    if(V.salvando)return;V.salvando=true;
+    b.disabled=true;b.textContent='Salvataggio…';
+    try{
+      for(const r of V.righe){if(link(r.voce)||!r.nuovo||!(r.nuovo.p==='-'||(P[r.nuovo.p]&&r.nuovo.q>0)))continue;const k=norm(r.voce),d=r.nuovo.p==='-'?{k,voce:r.voce,ignora:true,righe:[]}:{k,voce:r.voce,righe:[{p:r.nuovo.p,q:r.nuovo.q}]};const id=slug(k),sez=r.nuovo.p==='-'?'':sezProdotto(r.nuovo.p);if(sez)d.categoria=sez;await db.doc('collegamenti/'+id).set({...d,id});L[k]={...d,id}}
+      const g=$('#rData').value||oggi(),tot=consumi(),n=Object.keys(tot).length;
+      // si scarica prima quello che è al bar; se non basta, il resto esce dal magazzino
+      if(n){
+        await muovi(Object.entries(tot).map(([p,q])=>({p,q:-q,d:-Math.min(dep(P[p]),Math.max(0,q-Math.max(0,srv(P[p])))),tipo:'scarico'})),'report iPratico',giorno(g));
+        await db.doc('report/'+g).set({data:g,file:V.nome,voci:V.righe.length,coperti:V.coperti??null,scarichi:Object.fromEntries(Object.entries(tot).map(([p,q])=>[p,r3(q)])),t:Date.now()});
+      }
+      V=null;$('#outR').innerHTML=`<p class="msg">${fatto(n?'Report scaricato: l\'inventario è aggiornato.':'Scelte salvate: le userò dal prossimo report.')}</p>`;renderAll();
+    }catch(err){if(V)V.salvando=false;alert0(err);renderReport()}
+  }
+});
+function renderUltimi(){
+  $('#ultimiR').innerHTML=R.length?R.slice(0,7).map(r=>`<div class="uscita"><span>${esc(giorno(r.data))}</span><span class="tag">${r.coperti!=null?quanti(+r.coperti,'coperto','coperti')+' · ':''}${quanti(Object.keys(r.scarichi||{}).length,'prodotto','prodotti')}</span></div>`).join(''):'Nessun report ancora.';
+}
+
+/* ---------- collegamenti iPratico ---------- */
+// le sezioni del menù, nell'ordine del menù; una voce senza sezione prende la categoria del prodotto che scarica
+const SEZIONI=['Servizio al tavolo','Antipasti e insalate','Primi piatti','Panini e burger','Carni','Pizze','Contorni','Il laboratorio dei piccoli',
+  'Bevande analcoliche','Birre alla spina','Birre in bottiglia','Aperitivi e spritz','Liquori','Vini bollicine','Vini bianchi','Vini rosati','Vini rossi'],ALTRE='Altre voci';
+// sezione di una voce nuova: quella delle voci che scaricano solo quel prodotto (la più frequente)
+const sezProdotto=p=>{const n={};for(const l of Object.values(L))if(l.categoria&&l.righe?.length===1&&l.righe[0].p===p)n[l.categoria]=(n[l.categoria]||0)+1;return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]};
+const sezione=l=>l?.categoria||P[(l?.righe||[]).find(x=>P[x.p])?.p]?.categoria||ALTRE;
+const ordSez=(a,b)=>{const i=s=>{const k=SEZIONI.indexOf(s);return k>=0?k:s===ALTRE?1e6:1e3};return i(a)-i(b)||a.localeCompare(b)};
+function renderLink(){
+  const ls=Object.values(L).sort((a,b)=>a.voce.localeCompare(b.voce)),gs=[...new Set(ls.map(sezione))].sort(ordSez);
+  const riga=l=>`<tr><td><b>${esc(l.voce)}</b></td><td>${l.ignora?'<span class="tag">Non scarica niente</span>':(l.righe||[]).map(x=>`${fmt(x.q)} ${esc(P[x.p]?.unita||'')} di ${esc(P[x.p]?.nome||'prodotto eliminato')}`).join('<br>')}</td><td class="n"><button class="sm" data-id="${esc(l.id)}">Modifica</button></td></tr>`;
+  $('#tabL').innerHTML=ls.length?gs.map(g=>`<div class="day" data-sez="${esc(g)}"><h3>${esc(g)}</h3><div class="scroll"><table class="stack"><thead><tr><th>Voce iPratico</th><th>Scarica</th><th></th></tr></thead><tbody>${ls.filter(l=>sezione(l)===g).map(riga).join('')}</tbody></table></div></div>`).join('')
+    :'<p class="note">Nessun collegamento: si creano anche con il primo report della sera.</p>';
+}
+function dlgLink(l){
+  const n=!l;l=l?{...l,righe:[...(l.righe||[])]}:{voce:'',righe:[{p:prodotti()[0]?.id||'',q:1}],ignora:false};
+  if(!l.righe.length)l.righe.push({p:'',q:1});
+  const riga=(x,i)=>`<div class="row" style="margin-bottom:8px"><select data-i="${i}" style="flex:2 1 200px">${opzProdotti(x.p,'<option value="">—</option>')}</select><input data-q="${i}" type="number" step="any" min="0" value="${esc(x.q)}" style="flex:1 1 90px" aria-label="Quantità per vendita"></div>`;
+  apri(`<h2>${n?'Nuovo collegamento':'Modifica collegamento'}</h2>
+   <label>Nome della voce su iPratico<input id="lV" required value="${esc(l.voce)}" placeholder="Es. Caffè"></label>
+   <label>Sezione del menù<input id="lC" list="sezL" value="${esc(l.categoria||'')}" placeholder="Es. Pizze"><datalist id="sezL">${[...new Set([...SEZIONI,...Object.values(L).map(x=>x.categoria).filter(Boolean)])].map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
+   <label style="display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink)"><input type="checkbox" id="lI" ${l.ignora?'checked':''} style="width:22px;min-height:22px"> Non scarica niente</label>
+   <div id="lR">${l.righe.map(riga).join('')}</div>
+   <p class="note" style="margin:0">Quanto scarica ogni pezzo venduto (es. 0,007 kg di caffè per un espresso).</p>
+   <button type="button" class="sm" id="lAdd" style="justify-self:center">Aggiungi un altro prodotto</button>
+   ${n?'':'<button type="button" class="sm ghost" id="lDel" style="justify-self:center;color:var(--red)">Elimina collegamento</button>'}`,
+  async()=>{
+    const righe=[...dlgF.querySelectorAll('#lR select')].map(s=>({p:s.value,q:+dlgF.querySelector(`[data-q="${s.dataset.i}"]`).value||0})).filter(x=>x.p&&x.q);
+    const voce=$('#lV').value.trim(),k=norm(voce),id=l.id||slug(k),d={id,k,voce,ignora:$('#lI').checked,righe},sez=$('#lC').value.trim();if(sez)d.categoria=sez;
+    if(l.id&&l.k!==k){await db.doc('collegamenti/'+l.id).delete();delete L[l.k]}
+    await db.doc('collegamenti/'+id).set(d);L[k]=d;renderAll();
+  });
+  $('#lAdd').onclick=()=>{const i=dlgF.querySelectorAll('#lR select').length;$('#lR').insertAdjacentHTML('beforeend',riga({p:'',q:1},i))};
+  const del=$('#lDel');if(del)del.onclick=async()=>{if(del.dataset.sure){await db.doc('collegamenti/'+l.id).delete();delete L[l.k];dlg.close();renderAll()}else{del.dataset.sure=1;del.textContent='Tocchi di nuovo per eliminare'}};
+}
+$('#nuovoL').addEventListener('click',()=>dlgLink());
+$('#tabL').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)dlgLink(Object.values(L).find(l=>l.id===b.dataset.id))});
+$('#nuovoP2').addEventListener('click',()=>dlgProdotto());
+$('#manuale').addEventListener('click',()=>dlgCarico());
+$('#manuale2').addEventListener('click',()=>dlgCarico());
+
+/* ---------- avvio ---------- */
+function renderAll(){
+  segna();
+  const id=dlgF.dataset.pan;if(dlg.open&&id){if(P[id])pannello(P[id]);else dlg.close()}
+}
+$('#rData').value=oggi();
+renderAll();
+/* ---------- archivio: Firebase ---------- */
+// valori pubblici del progetto Firebase (non sono segreti: chi può leggere e scrivere lo decidono le regole di Firestore)
+const FB_CONFIG={apiKey:'',authDomain:'',projectId:'',storageBucket:'',messagingSenderId:'',appId:''};
+const EMU=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).has('emu');
+function stato(cl,t){const e=$('#stato');e.hidden=!t;e.className='msg'+(cl?' '+cl:'');e.textContent=t||''}
+function aspetta(t){const s=$('#stato');s.className='msg';s.innerHTML=corre(t);s.hidden=false}
+function adattatore(fs){
+  const ref=p=>fb.doc(fs,...p.split('/'));
+  // una scrittura vale subito su questo dispositivo e parte appena c'è rete: non si aspetta il server
+  const invia=pr=>{pr.catch(e=>{console.error(e);stato('err','Salvataggio non riuscito ('+(e.code||e.message)+'). Ricarichi l\'app e controlli il dato.')});return Promise.resolve()};
+  const q=(c,o=[])=>({orderBy:(f,d)=>q(c,[...o,fb.orderBy(f,d)]),limit:n=>q(c,[...o,fb.limit(n)]),onSnapshot:(ok,ko)=>fb.onSnapshot(o.length?fb.query(fb.collection(fs,c),...o):fb.collection(fs,c),ok,ko)});
+  return{fs,ref,invia,collection:c=>q(c),
+    doc:p=>({get:async()=>{const s=await fb.getDoc(ref(p));return{exists:s.exists(),data:()=>s.data()}},set:v=>invia(fb.setDoc(ref(p),v)),update:v=>invia(fb.updateDoc(ref(p),v)),delete:()=>invia(fb.deleteDoc(ref(p)))})};
+}
+function ascolta(){
+  const timer=setTimeout(()=>{if(!pronto)aspetta('I dati non sono ancora raggiungibili. Attenda qualche istante: la pagina si aggiornerà da sola.')},10000);
+  const ok=()=>{if(!pronto){pronto=true;clearTimeout(timer);stato()}};
+  const err=e=>{clearTimeout(timer);stato('err',e.code==='permission-denied'?'Questo account non è autorizzato a usare il gestionale: chieda al titolare di aggiungerlo.':'Collegamento all\'archivio interrotto ('+e.code+'). Riapra l\'app più tardi.')};
+  via=[
+    db.collection('prodotti').onSnapshot(s=>{P={};for(const d of s.docs)P[d.id]={...d.data(),id:d.id};if(!s.metadata.fromCache||s.docs.length)ok();$('#importaB').hidden=s.metadata.fromCache||s.docs.length>0;renderAll()},err),
+    db.collection('collegamenti').onSnapshot(s=>{L={};for(const d of s.docs){const x=d.data();L[x.k||norm(x.voce)]={...x,id:d.id}}renderAll()},err),
+    db.collection('alias').onSnapshot(s=>{A={};for(const d of s.docs){const x=d.data();A[x.k]=x}},err),
+    db.collection('movimenti').orderBy('giorno','desc').limit(31).onSnapshot(s=>{M=s.docs.map(d=>d.data()).sort((a,b)=>b.giorno.localeCompare(a.giorno));segna('movimenti','fattura')},err),
+    db.collection('report').orderBy('data','desc').limit(60).onSnapshot(s=>{R=s.docs.map(d=>d.data()).sort((a,b)=>b.data.localeCompare(a.data));segna('oggi','report')},err)
+  ];
+}
+function entrato(u){
+  utente=u;$('#v-accesso').hidden=true;$('#nav').hidden=false;$('#utente').textContent='Accesso come '+u.email;
+  aspetta('Caricamento dell\'inventario…');
+  altezzaNav();route();ascolta();
+}
+function uscito(){
+  for(const f of via)f();via=[];utente=null;pronto=false;vista='';P={};L={};A={};M=[];R=[];renderAll();
+  $('#nav').hidden=true;for(const x in viste)$('#v-'+x).hidden=true;stato();
+  $('#v-accesso').hidden=false;aggiornaInstalla();
+}
+const msgAccesso=e=>({'auth/invalid-credential':'Email o password non corrette.','auth/wrong-password':'Email o password non corrette.','auth/user-not-found':'Email o password non corrette.','auth/invalid-email':'L\'email non è scritta bene.','auth/missing-password':'Scriva la password.','auth/missing-email':'Scriva l\'email.','auth/too-many-requests':'Troppi tentativi: riprovi tra qualche minuto.','auth/network-request-failed':'Nessuna connessione: per entrare serve internet.','auth/user-disabled':'Questo account è disattivato.'}[e.code]||'Accesso non riuscito ('+(e.code||e.message)+').');
+$('#fAcc').addEventListener('submit',async e=>{
+  e.preventDefault();const b=$('#aOk'),m=$('#aMsg');m.className='note';m.textContent='';
+  if(!auth){m.className='note err';m.textContent='L\'app non è ancora pronta: attenda un istante e riprovi.';return}
+  b.disabled=true;b.textContent='Accesso…';m.innerHTML=corre('Accesso in corso…');
+  try{await fb.signInWithEmailAndPassword(auth,$('#aEm').value.trim(),$('#aPw').value);$('#aPw').value='';m.textContent=''}
+  catch(err){m.className='note err';m.textContent=msgAccesso(err)}
+  b.disabled=false;b.textContent='Entra';
+});
+$('#aPersa').onclick=async()=>{
+  const em=$('#aEm').value.trim(),m=$('#aMsg');
+  if(!em){m.className='note err';m.textContent='Scriva prima la Sua email, poi tocchi di nuovo «Password dimenticata?».';return}
+  if(!auth)return;
+  try{await fb.sendPasswordResetEmail(auth,em);m.className='note';m.textContent='Se l\'email è registrata, riceverà un messaggio per scegliere una nuova password.'}
+  catch(err){m.className='note err';m.textContent=msgAccesso(err)}
+};
+$('#esci').onclick=()=>{if(auth)fb.signOut(auth)};
+$('#importa').onclick=async e=>{
+  const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tocchi di nuovo per importare';return}
+  b.disabled=true;b.textContent='Importazione…';aspetta('Importazione dei dati in corso…');
+  try{
+    const r=await fetch('dati-iniziali.json',{cache:'no-store'});if(!r.ok)throw new Error('il file dei dati non c\'è più');
+    const d=await r.json(),voci=[...Object.entries(d.prodotti||{}).map(([id,v])=>['prodotti/'+id,v]),...Object.entries(d.collegamenti||{}).map(([id,v])=>['collegamenti/'+id,v])];
+    for(let i=0;i<voci.length;i+=400){const bt=fb.writeBatch(db.fs);for(const [p,v] of voci.slice(i,i+400))bt.set(db.ref(p),v);await bt.commit()}
+    $('#importaB').hidden=true;stato('','Importati '+quanti(Object.keys(d.prodotti||{}).length,'prodotto','prodotti')+' e '+quanti(Object.keys(d.collegamenti||{}).length,'collegamento iPratico','collegamenti iPratico')+'.');
+  }catch(err){stato('err','Importazione non riuscita: '+(err.message||err))}
+  b.disabled=false;delete b.dataset.sure;b.textContent='Importa i dati del vecchio gestionale';
+};
+/* ---------- lettura delle foto con Gemini (Firebase AI Logic) ---------- */
+async function jpeg64(f){
+  const bm=await createImageBitmap(f),k=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+  c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+  return await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=ko;fr.readAsDataURL(b)});
+}
+// la parte di Gemini si scarica solo alla prima lettura di una foto, non all'avvio
+function gemini(app){
+  const modelli=['gemini-3.6-flash','gemini-3.5-flash','gemini-3.5-flash-lite'];
+  let i=0,g=null,ga=null;try{i=Math.min(modelli.length-1,+localStorage.getItem('fv-modello')||0)}catch{}
+  return{async json(prompt,o={}){
+    if(!g){
+      try{ga=await import('./lib/ai.js')}catch{throw new Error('per leggere i documenti serve la connessione a internet')}
+      g=ga.getAI(app,{backend:new ga.GoogleAIBackend()});
+    }
+    const parti=[prompt];for(const f of o.images||[])parti.push({inlineData:{mimeType:'image/jpeg',data:await jpeg64(f)}});
+    let ult;
+    for(let k=i;k<modelli.length;k++){
+      try{
+        const m=ga.getGenerativeModel(g,{model:modelli[k],generationConfig:{responseMimeType:'application/json',temperature:0}});
+        const t=(await m.generateContent(parti)).response.text();
+        if(k!==i){i=k;try{localStorage.setItem('fv-modello',k)}catch{}}
+        return JSON.parse(t.replace(/^\s*```(?:json)?|```\s*$/g,''));
+      }catch(e){ult=e;if(!/not.?found|404|not supported|unsupported|retired|deprecated/i.test(String(e.message||e)))break}
+    }
+    throw new Error('lettura automatica non riuscita ('+String(ult?.message||ult).slice(0,160)+')');
+  }};
+}
+async function avvia(){
+  $('#linkApp').textContent=location.origin+location.pathname.replace(/index\.html$/,'');
+  try{fb=await import('./lib/firebase.js')}catch(e){stato('err','Non riesco ad aprire l\'app: controlli la connessione e la riapra.');return}
+  const cfg=EMU?{apiKey:'demo-key',authDomain:'demo-forovivo.firebaseapp.com',projectId:'demo-forovivo',appId:'demo'}:FB_CONFIG;
+  if(!cfg.projectId){stato('err','L\'app non è ancora collegata al suo archivio.');return}
+  const app=fb.initializeApp(cfg);
+  auth=fb.initializeAuth(app,{persistence:[fb.indexedDBLocalPersistence,fb.browserLocalPersistence]});
+  let fs;try{fs=fb.initializeFirestore(app,{localCache:fb.persistentLocalCache({tabManager:fb.persistentMultipleTabManager()})})}catch{fs=fb.initializeFirestore(app,{})}
+  if(EMU){fb.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});fb.connectFirestoreEmulator(fs,'127.0.0.1',8080)}
+  db=adattatore(fs);
+  try{ai=EMU?(window.__ai||null):gemini(app)}catch{ai=null}
+  fb.onAuthStateChanged(auth,u=>u?entrato(u):uscito());
+}
+$('#nav').hidden=true;for(const x in viste)$('#v-'+x).hidden=true;
+avvia();
+/* ---------- installazione dell'app ---------- */
+let promptInst=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function aggiornaInstalla(){
+  const st=standalone(),ios=iOS&&!st;
+  $('#installa').hidden=!promptInst;$('#iosN').hidden=!ios;$('#iosA').hidden=!ios;
+  $('#avvisoApp').hidden=st||!(promptInst||ios);
+  $('#installaN').textContent=st?'Sta usando l\'app installata: si aggiorna da sola.':promptInst?'La installa su questo dispositivo: avrà la sua icona e si aprirà a schermo intero.':ios?'':'Per installarla: su Android, menu ⋮ di Chrome e poi «Installa app»; sul computer, il pulsante di installazione nella barra degli indirizzi di Chrome o Edge.';
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e;aggiornaInstalla()});
+addEventListener('appinstalled',()=>{promptInst=null;aggiornaInstalla()});
+$('#installa').onclick=async()=>{if(!promptInst)return;const p=promptInst;promptInst=null;p.prompt();await p.userChoice.catch(()=>{});aggiornaInstalla()};
+aggiornaInstalla();
+/* ---------- aggiornamenti: la versione nuova si scarica da sola e si attiva con un tocco su «Aggiorna» ---------- */
+if('serviceWorker' in navigator){
+  const sw=navigator.serviceWorker;let controllata=!!sw.controller,ricarica=false;
+  const mostra=fn=>{$('#aggiorna').hidden=false;const b=$('#aggiornaB');b.disabled=false;b.onclick=()=>{b.disabled=true;fn()}};
+  const pronta=w=>{if(w&&sw.controller)mostra(()=>{ricarica=true;w.postMessage('attiva')})};
+  sw.addEventListener('controllerchange',()=>{if(ricarica)location.reload();else if(controllata)mostra(()=>location.reload());controllata=true});
+  sw.register('sw.js').then(reg=>{
+    pronta(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed')pronta(w)})});
+    // l'app installata può restare aperta per giorni: quando torna in primo piano controlla se c'è una versione nuova
+    let ult=Date.now();
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-ult>15*60e3){ult=Date.now();reg.update().catch(()=>{})}});
+  }).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
