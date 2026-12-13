@@ -1,0 +1,3 @@
+prove/node_modules/
+prove/package-lock.json
+*.log

@@ -1,0 +1,13 @@
+{
+  "name": "forovivo-gestionale-prove",
+  "private": true,
+  "type": "module",
+  "description": "Prove automatiche del gestionale: l'app vera nel browser, con un Firebase finto sul computer.",
+  "scripts": {
+    "prova": "cd .. && firebase emulators:exec --project demo-forovivo --only auth,firestore \"node prove/e2e.mjs\""
+  },
+  "devDependencies": {
+    "firebase-tools": "^14.27.0",
+    "playwright": "^1.50.0"
+  }
+}

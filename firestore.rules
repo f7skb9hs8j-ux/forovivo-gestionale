@@ -1,0 +1,19 @@
+rules_version = '2';
+// Regole dell'archivio di ForoVivo Gestionale. Si incollano nella console di Firebase (Firestore → Regole).
+// Entra solo chi ha un documento in «staff» con la propria email come nome (es. staff/barista@esempio.it):
+// i documenti di «staff» si creano a mano dalla console, così le email del personale non stanno in questo repository pubblico.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function personale() {
+      return request.auth != null && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/staff/$(request.auth.token.email.lower()));
+    }
+    match /staff/{email} {
+      allow read: if request.auth != null && request.auth.token.email.lower() == email;
+      allow write: if false;
+    }
+    match /{raccolta}/{id} {
+      allow read, write: if personale() && raccolta in ['prodotti', 'collegamenti', 'alias', 'movimenti', 'report'];
+    }
+  }
+}
