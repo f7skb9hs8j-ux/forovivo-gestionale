@@ -10,5 +10,10 @@ done < <(find index.html manifest.webmanifest lib icone -type f \( -name '*.html
 elenco="${elenco%,}"
 awk -v riga="const FILE={${elenco}};" '/^const FILE=/{print riga;next}{print}' sw.js > sw.js.nuovo
 mv sw.js.nuovo sw.js
+# impronta di tutte le icone dei prodotti: quando cambia un'icona, l'app installata le riscarica
+impronta=$(find prodotti -type f -name '*.webp' | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-12)
+awk -v riga="const PRODOTTI='${impronta}';" '/^const PRODOTTI=/{print riga;next}{print}' sw.js > sw.js.nuovo
+mv sw.js.nuovo sw.js
+grep -q "^const PRODOTTI='${impronta}';" sw.js
 grep -q "^const FILE={'icone/" sw.js
-echo "Elenco aggiornato: $(grep -o "':'" sw.js | wc -l) file."
+echo "Elenco aggiornato: $(grep -o "':'" sw.js | wc -l) file, $(find prodotti -type f -name '*.webp' | wc -l) icone dei prodotti."

@@ -100,14 +100,36 @@ summary{cursor:pointer;font-weight:600;color:var(--gold);padding:8px}
 .chip{flex:none;min-height:38px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:500}
 .chip.r{color:var(--red);border-color:var(--red)}
 .chip.on{background:var(--goldf);border-color:var(--goldf);color:#111;font-weight:600}
-.gruppo{margin:22px 0 10px;font:700 13px/1.2 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.tile{width:190px;display:grid;gap:4px;justify-items:center;align-content:start;min-height:0;padding:14px 10px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:400}
+.scaffale{margin:16px 0 24px;padding:0 12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--soft)}
+.gruppo{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 14px;margin:0 -12px 12px;padding:14px 16px 10px;border-bottom:2px solid var(--goldf);border-radius:17px 17px 0 0;background:var(--soft);font:600 21px/1.2 Cinzel,Georgia,serif;color:var(--ink);text-align:start}
+.gruppo .n{font:500 13px/1.3 Inter,sans-serif;color:var(--mut)}
+.gruppo .n b{color:var(--red);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);transition:border-color .15s}
 .tile:hover{border-color:var(--goldf)}
-.tile .nm{font-weight:600;font-size:15px;line-height:1.25}
-.tile .q{font-size:26px;font-weight:700;line-height:1.15}
-.tile .q small{font-size:13px;font-weight:500;color:var(--mut);margin-left:4px}
-.tile .sp2{font-size:12px;color:var(--mut)}
+.tile .apri{display:grid;gap:3px;justify-items:center;align-content:start;width:100%;height:100%;min-height:0;padding:14px 8px 12px;border:0;border-radius:inherit;background:none;color:inherit;font-weight:400}
+.ico{display:grid;place-items:center;width:96px;height:96px;margin:0 auto 2px;border-radius:50%;background:radial-gradient(closest-side,light-dark(color-mix(in srgb,var(--goldf) 16%,transparent),color-mix(in srgb,var(--goldf) 34%,transparent)),transparent)}
+.ico img{width:90px;height:90px;object-fit:contain}
+.ico.lg{width:120px;height:120px}.ico.lg img{width:112px;height:112px}
+.ico.xl{width:150px;height:150px}.ico.xl img{width:140px;height:140px}
+.ini{display:grid;place-items:center;width:62%;aspect-ratio:1;border-radius:50%;background:light-dark(hsl(var(--h) 45% 90%),hsl(var(--h) 25% 22%));color:light-dark(hsl(var(--h) 45% 28%),hsl(var(--h) 55% 82%));font:600 22px/1 Cinzel,Georgia,serif}
+.tile .nm{font-weight:600;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .q{font-size:22px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .q small{font-size:12px;font-weight:500;color:var(--mut);margin-left:4px}
+.tile .sp2{font-size:11.5px;line-height:1.3;color:var(--mut)}
+.piu{position:absolute;top:6px;right:6px;z-index:1;display:grid;place-items:center;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border-color:var(--goldf);background:var(--goldf);color:#111;font:600 24px/1 Inter,sans-serif;box-shadow:0 1px 2px rgb(0 0 0/.2)}
+.piu::before{content:'';position:absolute;inset:-5px}
+.piu:hover{filter:brightness(1.07)}
+.festa{position:absolute;left:50%;top:30%;z-index:1;translate:-50% 0;font:700 24px/1 Inter,sans-serif;color:var(--gold);pointer-events:none;text-shadow:0 1px 0 var(--bg),0 0 6px var(--bg);animation:festa 1.5s ease-out forwards}
+@keyframes festa{0%{opacity:0;transform:translateY(10px) scale(.7)}15%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+@keyframes festa-ferma{0%,80%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.festa{animation-name:festa-ferma}}
+.ric{display:grid;gap:14px}
+.passo{display:flex;align-items:center;justify-content:center;gap:14px}
+.passo input{width:130px;flex:none;min-height:58px;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.passo input::-webkit-inner-spin-button,.passo input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.tondo{display:grid;place-items:center;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;font-size:28px;font-weight:600;line-height:1}
+.rapidi{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .tile.low{border-color:var(--red)}.tile.low .q{color:var(--red)}
 .grande{margin:0;font-size:15px;color:var(--mut)}.grande b{font-size:46px;line-height:1.1;color:var(--ink);margin-right:6px}
 .grande.low b{color:var(--red)}
@@ -257,7 +279,17 @@ dialog form{padding:22px;display:grid;gap:14px;text-align:center}
   .azione{grid-template-columns:auto 1fr;justify-items:start;text-align:start;column-gap:16px;row-gap:0;padding:16px 18px;font-size:18px}
   .azione svg{grid-row:span 2;align-self:center;margin:0;width:32px;height:32px}
   .chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px)}
-  .tile{width:calc(50% - 5px)}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+  .scaffale{padding:0 8px 10px;margin-inline:-6px}
+  .gruppo{margin:0 -8px 10px;padding:12px 12px 8px;font-size:19px}
+  .tile .apri{padding:10px 4px}
+  .ico{width:78px;height:78px}.ico img{width:72px;height:72px}
+  .tile .q{font-size:19px}.tile .nm{font-size:13px}.tile .sp2{font-size:11px}
+  .piu{top:4px;right:4px;width:32px;height:32px;font-size:21px}
+  .tile .sp2>span{display:block}.tile .sp2 .pt{display:none}
+  .ico.xl{width:112px;height:112px}.ico.xl img{width:106px;height:106px}
+  .ico.lg{width:96px;height:96px}.ico.lg img{width:90px;height:90px}
+  .ric{gap:11px}.rapidi{gap:6px}.rapidi .chip{padding:0 11px}
 }
 @media(max-width:600px){
   table.compatta tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;column-gap:10px;align-items:end}
@@ -480,6 +512,16 @@ const basso=p=>(+p.giacenza||0)<=(+p.scortaMin||0);
 const dep=p=>Math.max(0,+p.dep||0),srv=p=>r3((+p.giacenza||0)-dep(p));
 // gli ingredienti della cucina non passano dal bar: niente divisione magazzino/bar e niente «Porta al bar»
 const cucina=p=>p?.reparto==='cucina';
+// liquori contati in bottiglie: «cl» dice quanti centilitri ha una bottiglia; le dosi si scrivono e si leggono in cl
+const aCl=p=>p?.unita==='bottiglie'&&+p.cl>0;
+const inUnita=(r,k='q')=>{const p=P[r.p],v=+r[k]||0;return r.unita==='litri'&&aCl(p)?r3(v*100/p.cl):v};
+const dose=(p,q)=>aCl(p)?fmt(Math.round(q*p.cl*10)/10)+' cl':fmt(q)+' '+(p?.unita||'');
+const fmtP=(p,n)=>aCl(p)?(+n||0).toLocaleString('it-IT',{maximumFractionDigits:2}):fmt(n);
+const aCampo=(p,q)=>aCl(p)?Math.round(q*p.cl*100)/100:q;
+const daCampo=(p,v)=>aCl(p)?Math.round(v/p.cl*1e5)/1e5:v;
+const unCampo=p=>aCl(p)?'cl':p?.unita||'';
+// nello storico un sorso di liquore si legge in cl
+const movQ=r=>{const p=P[r.p];return aCl(p)&&r.unita==='bottiglie'&&Math.abs(r.q)<1?fmt(Math.round(r.q*p.cl*10)/10)+' cl':fmt(r.q)+' '+esc(r.unita)};
 // prodotti (per id) raggruppati per categoria, nell'ordine del magazzino
 const perCategoria=ids=>{const s=new Set(ids),ps=prodotti().filter(p=>s.has(p.id));return cats(ps).map(c=>[c,ps.filter(p=>cat(p)===c).map(p=>p.id)])};
 function opzProdotti(sel,extra=''){const ps=prodotti();return extra+cats(ps).map(c=>`<optgroup label="${esc(c)}">${ps.filter(p=>cat(p)===c).map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.nome)} (${esc(p.unita)})</option>`).join('')}</optgroup>`).join('')}
@@ -545,7 +587,7 @@ $('#finisce').addEventListener('click',e=>{const b=e.target.closest('.fin');if(b
 function consumi14(){
   const da=giornoFa(13),c={};let primo='';
   for(const d of M){if(d.giorno<da)continue;for(const r of d.righe||[]){
-    const v=r.fonte==='report iPratico'||(r.fonte==='annullamento'&&String(r.rif||'').startsWith('report iPratico'))?-r.q:0;
+    const v=r.fonte==='report iPratico'||(r.fonte==='annullamento'&&String(r.rif||'').startsWith('report iPratico'))?-inUnita(r):0;
     if(v){c[r.p]=(c[r.p]||0)+v;if(!primo||d.giorno<primo)primo=d.giorno}}}
   return{c,n:primo?Math.round((Date.parse(oggi())-Date.parse(primo))/864e5)+1:0};
 }
@@ -583,7 +625,19 @@ $('#coperti').addEventListener('pointerleave',()=>{if(CP)leggiCoperti(CP.ult)});
 let chip='';
 // la barra sotto il numero: piena quando c'è il doppio della scorta minima, rossa quando si è sotto
 const livello=p=>{const m=+p.scortaMin||0;return m>0?`<span class="liv" aria-hidden="true" style="--v:${Math.min(1,Math.max(0,(+p.giacenza||0)/(2*m))).toFixed(3)}"></span>`:''};
-const tile=p=>`<button type="button" class="tile${basso(p)?' low':''}" data-id="${esc(p.id)}"><span class="nm">${esc(p.nome)}</span><span class="q">${fmt(p.giacenza)}<small>${esc(p.unita)}</small></span><span class="sp2">${cucina(p)?'cucina':`magazzino ${fmt(dep(p))} · bar ${fmt(srv(p))}`}</span>${livello(p)}</button>`;
+// un'icona per prodotto (prodotti/<id>.webp); per i prodotti nuovi le iniziali nel colore della categoria
+const ICONE=new Set('aceto-vino acqua-frizzante acqua-frizzante-05 acqua-naturale acqua-naturale-05 acqua-tonica aglianico-macri aglio amaro aperol arachidi aranciata-lurisia aranciata-rossa bacon basilico bicchieri-acqua bicchieri-spina-02 bicchieri-spina-04 birra-analcolica birra-bottiglia birra-spina birra-spina-bianca birra-spina-rossa blu-di-bufala bun-classico bun-curcuma burger-legumi burger-scottona burrata burro caffe-dek caffe-grani calici-vino campari caprettone-benita caprettone-dore carciofi-sottolio cedrata cetrioli-sottaceto champagne-moet chardonnay-kaltern cheddar chianti-classico-peppoli chinotto chupa-chups chupa-chups-drink cicoli cipolle coca-cherry coca-cola coca-cola-zero coca-vaniglia confettura corona crema-pistacchio crocchette-baccala crocchette-pollo crodino datterini-gialli datterini-rossi dr-pepper energy-drink entrecote-red-polish falanghina-macerina fanta fanta-special-arancia fanta-special-fragola fanta-special-limone farina-pizza fiano-russo fior-di-latte formaggi-tagliere franciacorta-vezzoli-brut franciacorta-vezzoli-rose frutta-stagione frutti-rossi funghi-misti fusilloni gassosa gewurztraminer-kaltern gin ginger-beer ginseng granella-pistacchio grappa grappa-barricata greco-di-tufo-russo grillo-selene grissini guanciale-norcia insalata-mista lacryma-christi-bianco lacryma-christi-rosato lacryma-christi-rosso langhe-nebbiolo-pasqualin latte lemon-taste limonata limoncello macinato-ragu macinato-smash maionese manzo-genovese martini-bianco melanzane meloncello menta miele milk-pro misticanza monster mortadella nero-d-avola-nedda nocino olio-evo olio-frittura olive-nere olive-verdi ombrello-piccolo origano paccheri pancetta pane-crostini panino-rosetta parmigiano-reggiano patatine-rustiche pecorino-olidia pecorino-romano pepe-nero peperoncino-fili peperone-crusco peroni-capri peroni-gran-riserva peroni-gran-riserva-bianca peroni-nastro piattini piattini-cappuccino piedirosso-7-moggi pinot-grigio-villa-vasi polpa-datterino pomodori-insalata pomodoro-pelato potato-bun powerade-arancione powerade-blu powerade-gialla powerade-rossa primitivo-don-cataldo prosciutto-cotto-arrosto prosciutto-crudo prosecco provola-affumicata raffo-grezza ravioli-melanzane-scamorza red-bull red-bull-bianca red-bull-blu red-bull-pink red-bull-rossa ribolla-gialla-villa-vasi ricola ricotta rucola rum rum-premium saint-germain salsa-smash salumi-tagliere sambuca sanbitter sc-1936-25 sc-1936-50 sc-1936-grande sc-classica-25 sc-classica-50 sc-classica-grande sc-highlander-bbq-25 sc-highlander-bbq-50 sc-highlander-bbq-grande sc-highlander-tomato-25 sc-highlander-tomato-50 sc-highlander-tomato-grande sc-lime-25 sc-lime-50 sc-lime-grande sc-pomodorini-25 sc-pomodorini-50 sc-pomodorini-grande sc-porchetta-25 sc-porchetta-50 sc-porchetta-grande sc-rustica-25 sc-rustica-50 sc-rustica-grande sc-vivace-25 sc-vivace-50 sc-vivace-grande scalabrone-bolgheri scamorza sfoglia-lasagne souvenir-10 souvenir-14 souvenir-15 souvenir-4 souvenir-5 spaghetti-chitarra sprite stracciata-vaccina succo-ace succo-arancia succo-arancia-rossa succo-frutta succo-mirtillo taralli taurasi-spalatrone tazze-caffelatte tazze-cappuccino tazzine-vetro te-bustine te-limone te-pesca tennents tignanello-375 tignanello-75 timo tonno-filetti tovagliette tovaglioli uova ventricina vino-bianco-casa vino-rosso-casa vodka whisky whisky-premium zucchero zucchine'.split(' '));
+const iniz=n=>{const w=String(n||'?').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/);return((w[0]||'?')[0]+(w[1]?.[0]||'')).toUpperCase()};
+const tinta=c=>[...String(c||'')].reduce((a,ch)=>(a*31+ch.charCodeAt(0))%360,17);
+const inizIco=p=>`<span class="ini" style="--h:${tinta(cat(p))}">${esc(iniz(p.nome))}</span>`;
+const icona=(p,px=96)=>ICONE.has(p.id)?`<img src="prodotti/${esc(p.id)}.webp" alt="" width="${px}" height="${px}" loading="lazy" decoding="async">`:inizIco(p);
+const unS={bottiglie:'bottiglia',lattine:'lattina',pezzi:'pezzo',buste:'busta',confezioni:'confezione',fusti:'fusto',litri:'litro'};
+const un=(p,n)=>n===1?unS[p.unita]||p.unita:p.unita;
+// dopo una ricarica il riquadro mostra «+N» per un attimo (resta anche se l'elenco si ridisegna)
+const FESTA={};
+const festa=id=>{const f=FESTA[id],t=f?Date.now()-f.t:1e9;return t<1500?`<span class="festa" aria-hidden="true" style="animation-delay:-${t}ms">+${fmt(f.n)}</span>`:''};
+function festeggia(id,n){FESTA[id]={t:Date.now(),n};const t=document.querySelector(`#lista .tile[data-id="${CSS.escape(id)}"]`);if(t&&!t.querySelector('.festa'))t.insertAdjacentHTML('beforeend',festa(id))}
+const tile=p=>`<div class="tile${basso(p)?' low':''}" data-id="${esc(p.id)}"><button type="button" class="apri"><span class="ico">${icona(p)}</span><span class="q">${fmtP(p,p.giacenza)}<small>${esc(p.unita)}</small></span><span class="nm">${esc(p.nome)}</span><span class="sp2">${cucina(p)?'cucina':`<span>magazzino ${fmtP(p,dep(p))}</span><span class="pt"> · </span><span>bar ${fmtP(p,srv(p))}</span>`}</span>${livello(p)}</button><button type="button" class="piu" aria-label="Ricarica ${esc(p.nome)}">+</button>${festa(p.id)}</div>`;
 function renderMag(){
   const ps=prodotti(),cs=cats(ps),nb=ps.filter(basso).length;
   if(chip&&chip!=='!'&&!cs.includes(chip))chip='';
@@ -593,11 +647,14 @@ function renderMag(){
   const vis=ps.filter(p=>(!q||norm(p.nome).includes(q))&&(!chip||(chip==='!'?basso(p):cat(p)===chip)));
   if(!vis.length){$('#lista').innerHTML='<p class="note">Nessun prodotto corrisponde alla ricerca.</p>';return}
   const gs=cats(vis);
-  $('#lista').innerHTML=gs.map(c=>`${gs.length>1?`<h2 class="gruppo">${esc(c)}</h2>`:''}<div class="tiles">${vis.filter(p=>cat(p)===c).map(tile).join('')}</div>`).join('');
+  $('#lista').innerHTML=gs.map(c=>{const xs=vis.filter(p=>cat(p)===c),nb=xs.filter(basso).length;return `<section class="scaffale"><h2 class="gruppo"><span>${esc(c)}</span><span class="n">${quanti(xs.length,'prodotto','prodotti')}${nb?` · <b>${nb} da riordinare</b>`:''}</span></h2><div class="tiles">${xs.map(tile).join('')}</div></section>`}).join('');
 }
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){chip=b.dataset.c;renderMag()}});
 $('#cerca').addEventListener('input',renderMag);
-$('#lista').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b&&P[b.dataset.id])pannello(P[b.dataset.id])});
+$('#lista').addEventListener('click',e=>{const t=e.target.closest('.tile'),p=P[t?.dataset.id];if(p)(e.target.closest('.piu')?dlgCarico:pannello)(p)});
+// se un'icona non si carica restano le iniziali
+const senzaIcona=e=>{const i=e.target;if(i.tagName!=='IMG'||!i.closest('.ico'))return;const p=P[i.closest('[data-id]')?.dataset.id||dlgF.dataset.ico];if(p)i.outerHTML=inizIco(p)};
+$('#lista').addEventListener('error',senzaIcona,true);
 $('#nuovoP').addEventListener('click',()=>dlgProdotto());
 
 /* ---------- finestre ---------- */
@@ -614,7 +671,7 @@ function alertMsg(err){let m=dlgF.querySelector('.msg.err');if(!m){m=document.cr
 // giacenza a fine giornata negli ultimi 30 giorni, ricostruita all'indietro dai movimenti
 function andamento(p){
   const gs=[];for(let k=29;k>=0;k--)gs.push(giornoFa(k));
-  const per={};for(const d of M)if(d.giorno>=gs[0])for(const r of d.righe||[])if(r.p===p.id&&r.q)per[d.giorno]=(per[d.giorno]||0)+r.q;
+  const per={};for(const d of M)if(d.giorno>=gs[0])for(const r of d.righe||[])if(r.p===p.id&&r.q)per[d.giorno]=(per[d.giorno]||0)+inUnita(r);
   if(!Object.keys(per).length)return null;
   const v=[];let g=+p.giacenza||0;for(let i=29;i>=0;i--){v[i]=r3(g);g-=per[gs[i]]||0}
   return{gs,v};
@@ -625,28 +682,29 @@ function svgAndamento(p,a){
   const pts=a.v.map((q,i)=>ax(i)+','+y(q)),ye=y(a.v[29]);
   let s=`<line class="asse" x1="${AL}" y1="${y(0)}" x2="${AW-AR}" y2="${y(0)}"/><path class="ar" d="M${ax(0)},${y(0)}L${pts.join('L')}L${ax(29)},${y(0)}Z"/>`;
   if(mn>0){const ym=y(mn);s+=`<line class="min" x1="${AL}" x2="${AW-AR}" y1="${ym}" y2="${ym}"/><text x="${AL}" y="${ym-5<AT?ym+13:ym-5}">minimo ${fmt(mn)}</text>`}
-  s+=`<polyline class="l" points="${pts.join(' ')}"/><line class="cur" id="andC" x1="${ax(29)}" x2="${ax(29)}" y1="${AT}" y2="${AH-AB}" visibility="hidden"/><circle class="pt" cx="${ax(29)}" cy="${ye}" r="4"/><text class="v" x="${ax(29)+9}" y="${ye+4}">${fmt(a.v[29])}</text>`+
+  s+=`<polyline class="l" points="${pts.join(' ')}"/><line class="cur" id="andC" x1="${ax(29)}" x2="${ax(29)}" y1="${AT}" y2="${AH-AB}" visibility="hidden"/><circle class="pt" cx="${ax(29)}" cy="${ye}" r="4"/><text class="v" x="${ax(29)+9}" y="${ye+4}">${fmtP(p,a.v[29])}</text>`+
    `<text x="${AL}" y="${AH-5}">${a.gs[0].slice(8)}/${a.gs[0].slice(5,7)}</text><text x="${AW-AR}" y="${AH-5}" text-anchor="end">oggi</text><rect class="hit" x="0" y="0" width="${AW-AR+8}" height="${AH}"/>`;
   return `<svg viewBox="0 0 ${AW} ${AH}" role="img" aria-label="Giacenza degli ultimi 30 giorni">${s}</svg>`;
 }
 // i giorni in cui la giacenza è cambiata, dal più recente
-const tabAndamento=(p,a)=>`<details><summary>Vedi i numeri</summary><table><thead><tr><th>Giorno</th><th>A fine giornata</th></tr></thead><tbody>${a.v.map((q,i)=>i===29||i===0||q!==a.v[i-1]?`<tr><td>${i===29?'Oggi':esc(giorno(a.gs[i]))}</td><td class="n">${fmt(q)} ${esc(p.unita)}</td></tr>`:'').reverse().join('')}</tbody></table></details>`;
+const tabAndamento=(p,a)=>`<details><summary>Vedi i numeri</summary><table><thead><tr><th>Giorno</th><th>A fine giornata</th></tr></thead><tbody>${a.v.map((q,i)=>i===29||i===0||q!==a.v[i-1]?`<tr><td>${i===29?'Oggi':esc(giorno(a.gs[i]))}</td><td class="n">${fmtP(p,q)} ${esc(p.unita)}</td></tr>`:'').reverse().join('')}</tbody></table></details>`;
 let AN=null;
 function leggiAnd(e){
   const sv=dlgF.querySelector('.anda svg');if(!AN||!sv)return;
   const su=e?.clientX!=null;let i=29;
   if(su){const r=sv.getBoundingClientRect();i=Math.max(0,Math.min(29,Math.round(((e.clientX-r.left)*AW/r.width-AL)/(AW-AR-AL)*29)))}
   const c=$('#andC');c.setAttribute('x1',ax(i));c.setAttribute('x2',ax(i));c.setAttribute('visibility',su?'visible':'hidden');
-  $('#andL').innerHTML=`${i===29?'Oggi':esc(giorno(AN.a.gs[i]))}: <b>${fmt(AN.a.v[i])} ${esc(AN.p.unita)}</b>`;
+  $('#andL').innerHTML=`${i===29?'Oggi':esc(giorno(AN.a.gs[i]))}: <b>${fmtP(AN.p,AN.a.v[i])} ${esc(AN.p.unita)}</b>`;
 }
 function pannello(p){
   dlgF.dataset.pan=p.id;dlgF.onsubmit=e=>e.preventDefault();
   const a=andamento(p);AN=a?{p,a}:null;
-  dlgF.innerHTML=`<p class="note" style="margin:0">${esc(cat(p))}</p><h2>${esc(p.nome)}</h2>
-   <p class="grande${basso(p)?' low':''}"><b>${fmt(p.giacenza)}</b>${esc(p.unita)}</p>
-   <p class="note" style="margin:0">${cucina(p)?'Cucina':`Magazzino ${fmt(dep(p))} · bar ${fmt(srv(p))}`} · scorta minima ${fmt(p.scortaMin)}</p>
+  dlgF.dataset.ico=p.id;
+  dlgF.innerHTML=`<span class="ico lg">${icona(p,160)}</span><p class="note" style="margin:0">${esc(cat(p))}</p><h2>${esc(p.nome)}</h2>
+   <p class="grande${basso(p)?' low':''}"><b>${fmtP(p,p.giacenza)}</b>${esc(p.unita)}</p>
+   <p class="note" style="margin:0">${cucina(p)?'Cucina':`Magazzino ${fmtP(p,dep(p))} · bar ${fmtP(p,srv(p))}`} · scorta minima ${fmt(p.scortaMin)}</p>
    ${a?`<div class="grafico anda"><p class="lettura" id="andL"></p>${svgAndamento(p,a)}${tabAndamento(p,a)}</div>`:''}
-   <div class="azioni2"><button type="button" class="gold" data-a="carica">Carica</button>${cucina(p)?'':`<button type="button" data-a="preleva"${dep(p)>0?'':' disabled'}>Porta al bar</button>`}<button type="button" data-a="conta">Conta</button><button type="button" data-a="togli"${(+p.giacenza||0)>0?'':' disabled'}>Togli</button><button type="button" data-a="mod">Modifica</button></div>
+   <div class="azioni2"><button type="button" class="gold" data-a="carica">Ricarica</button>${cucina(p)?'':`<button type="button" data-a="preleva"${dep(p)>0?'':' disabled'}>Porta al bar</button>`}<button type="button" data-a="conta">Conta</button><button type="button" data-a="togli"${(+p.giacenza||0)>0?'':' disabled'}>Togli</button><button type="button" data-a="mod">Modifica</button></div>
    <button type="button" class="ghost" data-a="chiudi">Chiudi</button>`;
   const sv=dlgF.querySelector('.anda svg');if(sv){sv.onpointermove=sv.onpointerdown=leggiAnd;sv.onpointerleave=()=>leggiAnd();leggiAnd()}
   if(!dlg.open)dlg.showModal();
@@ -658,6 +716,7 @@ dlgF.addEventListener('click',e=>{
 });
 dlg.addEventListener('click',e=>{if(e.target===dlg&&dlgF.dataset.pan)dlg.close()});
 dlg.addEventListener('close',()=>{delete dlgF.dataset.pan});
+dlgF.addEventListener('error',senzaIcona,true);
 const unitaOpz=['bottiglie','lattine','pezzi','buste','kg','litri','confezioni','fusti'];
 function dlgProdotto(p){
   const n=!p;p=p||{nome:'',categoria:'',unita:'bottiglie',scortaMin:0,giacenza:0};
@@ -668,19 +727,41 @@ function dlgProdotto(p){
    <div class="grid2" style="margin:0;gap:12px">
    <label>Unità di misura<select id="pU">${[...new Set([...unitaOpz,p.unita])].map(u=>`<option ${u===p.unita?'selected':''}>${esc(u)}</option>`).join('')}</select></label>
    <label>Scorta minima<input id="pS" type="number" step="any" min="0" value="${esc(p.scortaMin)}"></label></div>
+   <label id="pClL"${p.unita==='bottiglie'?'':' hidden'}>Centilitri in una bottiglia<input id="pCl" type="number" step="any" min="0" inputmode="decimal" value="${+p.cl>0?esc(p.cl):''}" placeholder="Facoltativo: per i liquori, es. 70"></label>
    <label>Reparto<select id="pR"><option value="">Bar</option><option value="cucina"${cucina(p)?' selected':''}>Cucina (non passa dal bar)</option></select></label>
    ${n?'<label>Quantità iniziale in magazzino<input id="pG" type="number" step="any" min="0" value="0"></label>':''}
    ${n?'':'<button type="button" class="sm ghost" id="pDel" style="justify-self:center;color:var(--red)">Elimina prodotto</button>'}`,
   async()=>{
-    const d={...p,nome:$('#pN').value.trim(),categoria:$('#pC').value.trim()||'Altro',unita:$('#pU').value,scortaMin:+$('#pS').value||0};const fo=$('#pF').value.trim();if(fo)d.fornitore=fo;else delete d.fornitore;if($('#pR').value==='cucina'){d.reparto='cucina';d.dep=Math.max(0,r3(+d.giacenza||0))}else delete d.reparto;
+    const d={...p,nome:$('#pN').value.trim(),categoria:$('#pC').value.trim()||'Altro',unita:$('#pU').value,scortaMin:+$('#pS').value||0};
+    const cl=d.unita==='bottiglie'?+$('#pCl').value||0:0;if(cl>0)d.cl=cl;else delete d.cl;
+    // se cambia la bottiglia, le dosi dei cocktail restano gli stessi centilitri
+    if(!n&&+p.cl>0&&cl>0&&cl!==+p.cl)for(const l of Object.values(L))if((l.righe||[]).some(x=>x.p===p.id)){const x2={...l,righe:l.righe.map(x=>x.p===p.id?{...x,q:Math.round(x.q*p.cl/cl*1e5)/1e5}:x)};await db.doc('collegamenti/'+l.id).set(x2);L[l.k]=x2}const fo=$('#pF').value.trim();if(fo)d.fornitore=fo;else delete d.fornitore;if($('#pR').value==='cucina'){d.reparto='cucina';d.dep=Math.max(0,r3(+d.giacenza||0))}else delete d.reparto;
     if(n){d.id=slug(d.nome);d.giacenza=0;d.dep=0;d.creato=Date.now()}
-    if(n)await db.doc('prodotti/'+d.id).set(d);else await db.doc('prodotti/'+d.id).update({nome:d.nome,categoria:d.categoria,unita:d.unita,scortaMin:d.scortaMin,fornitore:d.fornitore||fb.deleteField(),reparto:d.reparto||fb.deleteField(),...(d.reparto?{dep:d.dep}:{})});P[d.id]=d;
+    if(n)await db.doc('prodotti/'+d.id).set(d);else await db.doc('prodotti/'+d.id).update({nome:d.nome,categoria:d.categoria,unita:d.unita,scortaMin:d.scortaMin,fornitore:d.fornitore||fb.deleteField(),reparto:d.reparto||fb.deleteField(),cl:d.cl||fb.deleteField(),...(d.reparto?{dep:d.dep}:{})});P[d.id]=d;
     if(n&&+$('#pG').value)await muovi([{p:d.id,q:+$('#pG').value,d:+$('#pG').value,tipo:'carico'}],'giacenza iniziale');
     renderAll();
   });
+  $('#pU').onchange=()=>{$('#pClL').hidden=$('#pU').value!=='bottiglie'};
   const del=$('#pDel');if(del)del.onclick=async()=>{if(del.dataset.sure){await db.doc('prodotti/'+p.id).delete();delete P[p.id];dlg.close();renderAll()}else{del.dataset.sure=1;del.textContent='Tocchi di nuovo per eliminare'}};
 }
+// Ricarica: quanti pezzi o bottiglie entrano, con i tasti rapidi; «Fino al pieno» porta al doppio della scorta minima
+function ricarica(p){
+  const passi=sfuso(p)?[1,5,10]:[1,6,12,24],manca=2*(+p.scortaMin||0)-Math.max(0,+p.giacenza||0),pieno=sfuso(p)?r3(manca):Math.ceil(manca-1e-9);
+  dlgF.dataset.ico=p.id;
+  apri(`<div class="ric"><span class="ico xl">${icona(p,160)}</span><h2>Ricarica ${esc(p.nome)}</h2>
+   <p class="note" style="margin:0">Adesso ${cucina(p)?'ci sono '+fmtP(p,p.giacenza)+' '+esc(p.unita):`in magazzino ${fmtP(p,dep(p))}, al bar ${fmtP(p,srv(p))}`}</p>
+   <div class="passo"><button type="button" class="tondo" data-d="-1" aria-label="Uno in meno">−</button><input id="qC" type="number" step="any" min="0" required inputmode="decimal" placeholder="0" aria-label="Quanti ne entrano (${esc(p.unita)})"><button type="button" class="tondo" data-d="1" aria-label="Uno in più">+</button></div>
+   <div class="rapidi">${passi.map(n=>`<button type="button" class="chip" data-add="${n}">+${n}</button>`).join('')}${pieno>0?`<button type="button" class="chip" data-set="${pieno}">Fino al pieno</button>`:''}</div>
+   ${cucina(p)?'':'<label>Dove va<select id="qD"><option value="dep">In magazzino</option><option value="srv">Direttamente al bar</option></select></label>'}
+   <label>Fornitore o nota<input id="qN" placeholder="Facoltativo"></label></div>`,
+  async()=>{const q=+$('#qC').value||0;if(q<=0)return false;await muovi([{p:p.id,q,d:cucina(p)||($('#qD')?.value||'dep')==='dep'?q:0,tipo:'carico'}],'manuale',$('#qN').value.trim());festeggia(p.id,q)},'Ricarica');
+  const c=$('#qC'),ok=$('#dOk'),scrivi=()=>{const v=+c.value||0;ok.textContent=v>0?`Ricarica ${fmt(v)} ${un(p,v)}`:'Ricarica'};
+  dlgF.querySelector('.ric').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    const v=+c.value||0;c.value=b.dataset.d?Math.max(0,r3(v+ +b.dataset.d)):b.dataset.add?r3(v+ +b.dataset.add):b.dataset.set||c.value;scrivi()});
+  c.addEventListener('input',scrivi);
+}
 function dlgCarico(p){
+  if(p)return ricarica(p);
   apri(`<h2>${p?'Carica '+esc(p.nome):'Carico a mano'}</h2>
    ${p?`<p class="note">${cucina(p)?'Ci sono '+fmt(p.giacenza):`Magazzino ${fmt(dep(p))} · bar ${fmt(srv(p))}`} ${esc(p.unita)}</p>`:`<label>Prodotto<select id="qPr" required><option value="">Scelga il prodotto</option>${opzProdotti('')}</select></label>`}
    <label>Quantità${p?' ('+esc(p.unita)+')':''}<input id="qC" type="number" step="any" min="0" required inputmode="decimal"${p?' autofocus':''}></label>
@@ -832,13 +913,13 @@ function renderMov(){
   renderFatture();
   if(!M.length){$('#movs').innerHTML='<p class="msg">Nessun movimento registrato.</p>';return}
   $('#movs').innerHTML=M.map(d=>`<div class="day"><h3>${esc(giorno(d.giorno))}</h3><div class="scroll"><table class="stack"><thead><tr><th>Ora</th><th>Prodotto</th><th>Quantità</th><th>Origine</th><th></th></tr></thead><tbody>${
-    [...(d.righe||[])].reverse().map(r=>`<tr><td>${new Date(r.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.nome)}</td><td class="n ${r.q>0?'in':r.q<0?'out':''}">${r.q?(r.q>0?'+':'')+fmt(r.q)+' '+esc(r.unita):fmt(Math.abs(r.d))+' '+esc(r.unita)+(r.d<0?' dal magazzino al bar':' dal bar al magazzino')}${r.q&&r.d?`<div class="note">magazzino ${r.d>0?'+':''}${fmt(r.d)}</div>`:''}</td><td>${esc(r.fonte)}${r.rif?' · '+esc(r.rif):''}</td><td>${r.fonte==='annullamento'?'':d.ann?.[r.id]?'<span class="note">Annullato</span>':`<button class="sm ghost" data-g="${esc(d.giorno)}" data-m="${esc(r.id)}">Annulla</button>`}</td></tr>`).join('')}</tbody></table></div></div>`).join('');
+    [...(d.righe||[])].reverse().map(r=>`<tr><td>${new Date(r.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.nome)}</td><td class="n ${r.q>0?'in':r.q<0?'out':''}">${r.q?(r.q>0?'+':'')+movQ(r):fmt(Math.abs(r.d))+' '+esc(r.unita)+(r.d<0?' dal magazzino al bar':' dal bar al magazzino')}${r.q&&r.d?`<div class="note">magazzino ${r.d>0?'+':''}${fmt(r.d)}</div>`:''}</td><td>${esc(r.fonte)}${r.rif?' · '+esc(r.rif):''}</td><td>${r.fonte==='annullamento'?'':d.ann?.[r.id]?'<span class="note">Annullato</span>':`<button class="sm ghost" data-g="${esc(d.giorno)}" data-m="${esc(r.id)}">Annulla</button>`}</td></tr>`).join('')}</tbody></table></div></div>`).join('');
 }
 $('#movs').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-m]');if(!b)return;
   const gd=M.find(d=>d.giorno===b.dataset.g),r=gd?.righe.find(x=>x.id===b.dataset.m);if(!r||gd.ann?.[r.id])return;
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confermi?';return}
-  b.disabled=true;await muovi([{p:r.p,q:-r.q,d:-(r.d||0),tipo:'rettifica'}],'annullamento',r.fonte+(r.rif?' · '+r.rif:''),bt=>bt.set(db.ref('movimenti/'+gd.giorno),{ann:{[r.id]:Date.now()}},{merge:true}));
+  b.disabled=true;await muovi([{p:r.p,q:-inUnita(r),d:-inUnita(r,'d'),tipo:'rettifica'}],'annullamento',r.fonte+(r.rif?' · '+r.rif:''),bt=>bt.set(db.ref('movimenti/'+gd.giorno),{ann:{[r.id]:Date.now()}},{merge:true}));
 });
 
 /* ---------- lettura file ---------- */
@@ -938,7 +1019,7 @@ function voceProdotto(voce){
 }
 // a peso, a litri o al calice la quantità per pezzo venduto non è 1 (es. 0,007 kg di caffè): va scritta
 const sfuso=p=>/^(kg|litri|l|lt)$/i.test(p?.unita||'');
-const perPezzo=(id,voce)=>sfuso(P[id])||/\b(calic[ei]|bicchier[ei])\b/i.test(norm(voce))?0:1;
+const perPezzo=(id,voce)=>sfuso(P[id])||aCl(P[id])||/\b(calic[ei]|bicchier[ei])\b/i.test(norm(voce))?0:1;
 let F=null;
 prepDrop($('#dropF'),$('#fileF'),async file=>{
   const out=$('#outF');out.innerHTML='<p class="msg">'+corre('Lettura della fattura in corso…')+'</p>';
@@ -1090,16 +1171,16 @@ function disegnaReport(){
    ${gia?'<p class="msg err">Questa giornata è già stata scaricata: confermando, verrà scaricata una seconda volta.</p>':''}
    ${nuove.length?`<h3>${quanti(nuove.length,'voce nuova','voci nuove')}</h3><p class="note" style="margin:0">Scelga cosa scarica ogni voce: verrà ricordato.</p>
     <div class="nuove">${nuove.map(i=>{const r=V.righe[i];return `<div class="nv" data-i="${i}"><div><b>${esc(r.voce)}</b> <span class="note">venduti ${fmt(r.qta)}</span></div>
-     <div class="row"><select data-k="p" aria-label="Cosa scarica ${esc(r.voce)}"><option value="">Da decidere</option><option value="-"${r.nuovo.p==='-'?' selected':''}>Non scarica niente</option>${opzProdotti(r.nuovo.p)}</select>${P[r.nuovo.p]?`<label class="pz${r.nuovo.q>0?'':' vuoto'}">per pezzo<input data-k="q" type="number" step="any" min="0" inputmode="decimal" value="${r.nuovo.q>0?esc(r.nuovo.q):''}" placeholder="${/kg/i.test(P[r.nuovo.p].unita)?'es. 0,007':sfuso(P[r.nuovo.p])?'es. 0,04':'es. 0,2'}">${esc(P[r.nuovo.p].unita)}</label>`:sug(r)}</div></div>`}).join('')}</div>
+     <div class="row"><select data-k="p" aria-label="Cosa scarica ${esc(r.voce)}"><option value="">Da decidere</option><option value="-"${r.nuovo.p==='-'?' selected':''}>Non scarica niente</option>${opzProdotti(r.nuovo.p)}</select>${P[r.nuovo.p]?`<label class="pz${r.nuovo.q>0?'':' vuoto'}">per pezzo<input data-k="q" type="number" step="any" min="0" inputmode="decimal" value="${r.nuovo.q>0?esc(aCampo(P[r.nuovo.p],r.nuovo.q)):''}" placeholder="${aCl(P[r.nuovo.p])?'es. 4':/kg/i.test(P[r.nuovo.p].unita)?'es. 0,007':sfuso(P[r.nuovo.p])?'es. 0,04':'es. 0,2'}">${esc(unCampo(P[r.nuovo.p]))}</label>`:sug(r)}</div></div>`}).join('')}</div>
     ${aperte?`<div><button type="button" class="sm" id="rIgn">${aperte===nuove.length?(aperte===1?'Segna: non scarica niente':'Segna tutte: non scaricano niente'):(aperte===1?'Segna l\'ultima: non scarica niente':'Segna le altre '+aperte+': non scaricano niente')}</button></div>`:''}`:''}
    <h3>Cosa esce dall'inventario</h3>
-   ${ids.length?`<div class="righe">${perCategoria(ids).map(([c,ps])=>`<p class="note gruppoU"><b>${esc(c)}</b></p>${ps.map(p=>`<div class="uscita"><span>${esc(P[p].nome)}<span class="note">${esc(da[p].join(', '))}${dalDep(p)>0&&!cucina(P[p])?' · '+fmt(dalDep(p))+' dal magazzino':''}</span></span><b class="out">−${fmt(tot[p])} ${esc(P[p].unita)}</b></div>`).join('')}`).join('')}</div>`:'<p class="note" style="margin:0">Niente: nessuna voce è collegata a un prodotto.</p>'}
+   ${ids.length?`<div class="righe">${perCategoria(ids).map(([c,ps])=>`<p class="note gruppoU"><b>${esc(c)}</b></p>${ps.map(p=>`<div class="uscita"><span>${esc(P[p].nome)}<span class="note">${esc(da[p].join(', '))}${dalDep(p)>0&&!cucina(P[p])?' · '+fmt(dalDep(p))+' dal magazzino':''}</span></span><b class="out">−${fmtP(P[p],tot[p])} ${esc(P[p].unita)}</b></div>`).join('')}`).join('')}</div>`:'<p class="note" style="margin:0">Niente: nessuna voce è collegata a un prodotto.</p>'}
    ${ign.length?`<details style="margin:0"><summary>${quanti(ign.length,'voce non scarica niente','voci non scaricano niente')}</summary>${[...new Set(ign.map(r=>sezione(link(r.voce))))].sort(ordSez).map(g=>{const rs=ign.filter(r=>sezione(link(r.voce))===g);return `<p class="note" style="margin:6px 0 0"><b>${esc(g)}</b> (${fmt(rs.reduce((a,r)=>a+r.qta,0))}): ${esc(rs.map(r=>r.voce+' ×'+fmt(r.qta)).join(', '))}</p>`}).join('')}</details>`:''}
    <div class="row"><button type="button" class="ghost" id="rAnn">Annulla</button><button class="pri" id="rOk"${V.salvando||!(ids.length||scelte)?' disabled':''}>${V.salvando?'Salvataggio…':ids.length?'Scarica dall\'inventario':'Salva le scelte'}</button></div></div>`;
 }
 $('#rData').addEventListener('change',renderReport);
 // la quantità si aggiorna a ogni cifra: su iPhone, toccando un pulsante, il campo resta attivo e «change» non arriva
-$('#outR').addEventListener('input',e=>{if(!V)return;const d=e.target.closest('[data-i]');if(d&&e.target.dataset.k==='q')V.righe[d.dataset.i].nuovo.q=+e.target.value||0});
+$('#outR').addEventListener('input',e=>{if(!V)return;const d=e.target.closest('[data-i]');if(d&&e.target.dataset.k==='q'){const r=V.righe[d.dataset.i];r.nuovo.q=daCampo(P[r.nuovo.p],+e.target.value||0)}});
 // mentre si preme un pulsante del report la pagina non si ridisegna: altrimenti il tocco su «Scarica dall'inventario» andrebbe perso
 let premuto=false;
 $('#outR').addEventListener('pointerdown',e=>{premuto=!!e.target.closest('button')},true);
@@ -1107,7 +1188,7 @@ for(const t of ['pointerup','pointercancel'])addEventListener(t,()=>{premuto=fal
 $('#outR').addEventListener('change',e=>{
   if(!V)return;const d=e.target.closest('[data-i]');if(!d)return;const r=V.righe[d.dataset.i];
   if(e.target.dataset.k==='p'){r.nuovo.p=e.target.value;r.nuovo.q=perPezzo(r.nuovo.p,r.voce)}
-  if(e.target.dataset.k==='q'){r.nuovo.q=+e.target.value||0;if(premuto)return}
+  if(e.target.dataset.k==='q'){r.nuovo.q=daCampo(P[r.nuovo.p],+e.target.value||0);if(premuto)return}
   renderReport();
 });
 $('#outR').addEventListener('click',async e=>{
@@ -1144,28 +1225,29 @@ const sezione=l=>l?.categoria||P[(l?.righe||[]).find(x=>P[x.p])?.p]?.categoria||
 const ordSez=(a,b)=>{const i=s=>{const k=SEZIONI.indexOf(s);return k>=0?k:s===ALTRE?1e6:1e3};return i(a)-i(b)||a.localeCompare(b)};
 function renderLink(){
   const ls=Object.values(L).sort((a,b)=>a.voce.localeCompare(b.voce)),gs=[...new Set(ls.map(sezione))].sort(ordSez);
-  const riga=l=>`<tr><td><b>${esc(l.voce)}</b></td><td>${l.ignora?'<span class="tag">Non scarica niente</span>':(l.righe||[]).map(x=>`${fmt(x.q)} ${esc(P[x.p]?.unita||'')} di ${esc(P[x.p]?.nome||'prodotto eliminato')}`).join('<br>')}</td><td class="n"><button class="sm" data-id="${esc(l.id)}">Modifica</button></td></tr>`;
+  const riga=l=>`<tr><td><b>${esc(l.voce)}</b></td><td>${l.ignora?'<span class="tag">Non scarica niente</span>':(l.righe||[]).map(x=>`${esc(dose(P[x.p],x.q))} di ${esc(P[x.p]?.nome||'prodotto eliminato')}`).join('<br>')}</td><td class="n"><button class="sm" data-id="${esc(l.id)}">Modifica</button></td></tr>`;
   $('#tabL').innerHTML=ls.length?gs.map(g=>`<div class="day" data-sez="${esc(g)}"><h3>${esc(g)}</h3><div class="scroll"><table class="stack"><thead><tr><th>Voce iPratico</th><th>Scarica</th><th></th></tr></thead><tbody>${ls.filter(l=>sezione(l)===g).map(riga).join('')}</tbody></table></div></div>`).join('')
     :'<p class="note">Nessun collegamento: si creano anche con il primo report della sera.</p>';
 }
 function dlgLink(l){
   const n=!l;l=l?{...l,righe:[...(l.righe||[])]}:{voce:'',righe:[{p:prodotti()[0]?.id||'',q:1}],ignora:false};
   if(!l.righe.length)l.righe.push({p:'',q:1});
-  const riga=(x,i)=>`<div class="row" style="margin-bottom:8px"><select data-i="${i}" style="flex:2 1 200px">${opzProdotti(x.p,'<option value="">—</option>')}</select><input data-q="${i}" type="number" step="any" min="0" value="${esc(x.q)}" style="flex:1 1 90px" aria-label="Quantità per vendita"></div>`;
+  const riga=(x,i)=>`<div class="row" style="margin-bottom:8px"><select data-i="${i}" style="flex:2 1 200px">${opzProdotti(x.p,'<option value="">—</option>')}</select><input data-q="${i}" type="number" step="any" min="0" value="${esc(aCampo(P[x.p],x.q))}" style="flex:1 1 90px" aria-label="Quantità per vendita"><span class="note" data-u="${i}" style="flex:none;min-width:6ch;text-align:start">${esc(unCampo(P[x.p]))}</span></div>`;
   apri(`<h2>${n?'Nuovo collegamento':'Modifica collegamento'}</h2>
    <label>Nome della voce su iPratico<input id="lV" required value="${esc(l.voce)}" placeholder="Es. Caffè"></label>
    <label>Sezione del menù<input id="lC" list="sezL" value="${esc(l.categoria||'')}" placeholder="Es. Pizze"><datalist id="sezL">${[...new Set([...SEZIONI,...Object.values(L).map(x=>x.categoria).filter(Boolean)])].map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
    <label style="display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink)"><input type="checkbox" id="lI" ${l.ignora?'checked':''} style="width:22px;min-height:22px"> Non scarica niente</label>
    <div id="lR">${l.righe.map(riga).join('')}</div>
-   <p class="note" style="margin:0">Quanto scarica ogni pezzo venduto (es. 0,007 kg di caffè per un espresso).</p>
+   <p class="note" style="margin:0">Quanto scarica ogni pezzo venduto (es. 0,007 kg di caffè per un espresso; i liquori in centilitri, es. 4 cl di gin).</p>
    <button type="button" class="sm" id="lAdd" style="justify-self:center">Aggiungi un altro prodotto</button>
    ${n?'':'<button type="button" class="sm ghost" id="lDel" style="justify-self:center;color:var(--red)">Elimina collegamento</button>'}`,
   async()=>{
-    const righe=[...dlgF.querySelectorAll('#lR select')].map(s=>({p:s.value,q:+dlgF.querySelector(`[data-q="${s.dataset.i}"]`).value||0})).filter(x=>x.p&&x.q);
+    const righe=[...dlgF.querySelectorAll('#lR select')].map(s=>({p:s.value,q:daCampo(P[s.value],+dlgF.querySelector(`[data-q="${s.dataset.i}"]`).value||0)})).filter(x=>x.p&&x.q);
     const voce=$('#lV').value.trim(),k=norm(voce),id=l.id||slug(k),d={id,k,voce,ignora:$('#lI').checked,righe},sez=$('#lC').value.trim();if(sez)d.categoria=sez;
     if(l.id&&l.k!==k){await db.doc('collegamenti/'+l.id).delete();delete L[l.k]}
     await db.doc('collegamenti/'+id).set(d);L[k]=d;renderAll();
   });
+  $('#lR').onchange=e=>{const s=e.target.closest('select');if(s){const u=dlgF.querySelector(`[data-u="${s.dataset.i}"]`);if(u)u.textContent=unCampo(P[s.value])}};
   $('#lAdd').onclick=()=>{const i=dlgF.querySelectorAll('#lR select').length;$('#lR').insertAdjacentHTML('beforeend',riga({p:'',q:1},i))};
   const del=$('#lDel');if(del)del.onclick=async()=>{if(del.dataset.sure){await db.doc('collegamenti/'+l.id).delete();delete L[l.k];dlg.close();renderAll()}else{del.dataset.sure=1;del.textContent='Tocchi di nuovo per eliminare'}};
 }
