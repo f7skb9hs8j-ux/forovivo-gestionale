@@ -59,8 +59,21 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:4
 a.btn.gold{background:var(--goldf);border-color:var(--goldf);color:#111}
 .indietro{display:inline-block;margin-bottom:8px;padding:6px 4px;color:var(--gold);text-decoration:none;font-weight:600}
 .stretta{max-width:860px;margin:18px auto 0}
-#fAcc{max-width:440px}.aCambia{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.aCambia button{font-weight:600}
-.persone{display:grid;gap:8px;margin-top:10px}.persona{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.persona>div{min-width:0;text-align:left}.persona b,.persona span.note{display:block;overflow-wrap:anywhere}.persona select{width:auto;flex:none}.persona.nuova{border-color:var(--gold)}
+#fAcc{max-width:440px}.aTit{text-align:center;margin-top:18px}
+.tessere{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px;max-width:760px;margin:18px auto 0}
+.tessera{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;aspect-ratio:1;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:transform .12s,border-color .12s}
+.tessera:hover{border-color:var(--gold)}.tessera:active{transform:scale(.96)}.tessera span:last-child{overflow-wrap:anywhere;text-align:center;line-height:1.2}
+.tess-i{display:grid;place-items:center;width:60px;height:60px;border-radius:14px;background:var(--c,var(--goldf));color:#fff;font-family:Cinzel,serif;font-size:24px;font-weight:700;letter-spacing:.02em}
+.tess-i.chiaro{color:#111}
+.pinP{max-width:340px;margin:18px auto 0;text-align:center}.pinChi{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:19px}
+.pinPunti{display:flex;justify-content:center;gap:16px;margin:16px 0 6px}.pinPunti i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold)}.pinPunti i.on{background:var(--gold)}
+.pinPunti.no{animation:scuoti .35s}@keyframes scuoti{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+@media(prefers-reduced-motion:reduce){.pinPunti.no{animation:none}.tessera{transition:none}}
+.tastierino{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}.tastierino button{height:64px;border-radius:16px;font-size:26px;font-weight:600}.tastierino .tk-t{font-size:15px;border-color:transparent;background:transparent}
+.nuovaP{display:grid;grid-template-columns:2fr 1.4fr 1fr auto;gap:10px;align-items:end;margin-top:14px}@media(max-width:700px){.nuovaP{grid-template-columns:1fr 1fr}.nuovaP button{grid-column:1/-1}}
+.collegaT{margin-top:22px}.mioPin{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:12px}.mioPin label{flex:1 1 140px}
+.persona .az{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.persona .az input{width:6.5em}
+.persone{display:grid;gap:8px;margin-top:10px}.persona{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.persona>div{min-width:0;text-align:left}.persona b,.persona span.note{display:block;overflow-wrap:anywhere}.persona select{width:auto;flex:none}.persona.spento{opacity:.6}
 .note{font-size:14px;color:var(--mut)}
 .tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--soft);border:1px solid var(--line);color:var(--mut)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:18px}
@@ -383,27 +396,31 @@ nav a:active{opacity:.65}
 <p class="msg" id="stato" role="status"><span class="attesa"><span class="scena" aria-hidden="true"><svg class="omino" viewBox="0 0 64 64"><g class="om-vel" style="stroke:var(--vel);stroke-width:1.6;stroke-linecap:round"><path d="M8 32h7"/><path d="M4 38.5h8"/><path d="M9 45h6"/></g><g transform="translate(30 60.6)"><ellipse class="om-om" rx="10" ry="1.7" style="fill:var(--omb)"/></g><g transform="translate(30 60.6)"><g class="om-corpo"><g transform="translate(-30 -60.6)"><g transform="translate(28.4 45)"><g class="om-gb" style="--gm:var(--gm2)"><use href="#omG"/></g></g><g transform="translate(31 45)"><g class="om-ga"><use href="#omG"/></g></g><g transform="rotate(6 30 45)"><g transform="translate(25.6 31.2)"><g class="om-bb"><use href="#omA"/></g></g><use href="#omB"/><g transform="translate(30 27.5)"><g class="om-te"><g transform="translate(-30 -27.5)"><use href="#omT"/><g transform="translate(34.5 18.5)"><g class="om-oc"><use href="#omV" x="-34.5" y="-18.5"/></g></g><use href="#omM"/></g></g></g><g transform="translate(35.2 31.2)"><g class="om-pb"><g transform="translate(-35.2 -31.2)"><use href="#omP"/><g transform="rotate(-6 45.6 28.8)"><use href="#omQ"/><g class="om-v1"><use href="#omS" x="45.9" y="17.8"/></g><g class="om-v2"><use href="#omS" x="48.6" y="17.2"/></g></g></g></g></g></g></g></g></g></svg><span class="puntini"><i></i><i></i><i></i></span></span><span>Caricamento dell'inventario…</span></span></p>
 
 <section id="v-accesso" hidden>
-  <h1 id="aTit">Accesso</h1>
-  <form class="card stretta" id="fAcc" novalidate>
-    <label id="aNomeL" hidden>Nome e cognome<input id="aNome" autocomplete="name" maxlength="80"></label>
+  <h1 id="aTit">Chi entra?</h1>
+  <div class="tessere" id="tessere"></div>
+  <div class="pinP" id="pinP" hidden>
+    <p class="pinChi"><span class="tess-i" id="pinI"></span><b id="pinN"></b></p>
+    <div class="pinPunti" id="pinPunti" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p class="note" id="pinMsg" role="status">Scriva il Suo PIN</p>
+    <div class="tastierino" id="tastierino"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="x" class="tk-t">Indietro</button><button type="button" data-k="0">0</button><button type="button" data-k="c" class="tk-t" aria-label="Cancella una cifra">⌫</button></div>
+  </div>
+  <p class="note" id="nonCollegato" hidden>Questo dispositivo non è ancora collegato. Apra il link di collegamento che Le ha mandato il titolare.</p>
+  <p class="aTit"><button type="button" class="ghost sm" id="aTitolare">Accesso del titolare</button></p>
+  <form class="card stretta" id="fAcc" novalidate hidden>
+    <p class="note">Serve solo la prima volta, per collegare questo dispositivo.</p>
     <label>Email<input type="email" id="aEm" autocomplete="username" inputmode="email" required></label>
     <label>Password<input type="password" id="aPw" autocomplete="current-password" required></label>
-    <label id="aPw2L" hidden>Ripeta la password<input type="password" id="aPw2" autocomplete="new-password"></label>
-    <p class="note" id="aPwN" hidden>Almeno 8 caratteri.</p>
     <button class="pri" id="aOk">Entra</button>
-    <button type="button" class="ghost sm" id="aPersa">Password dimenticata?</button>
     <p class="note" id="aMsg" role="status"></p>
-    <p class="note aCambia"><span id="aDom">Non ha ancora un account?</span> <button type="button" class="ghost sm" id="aReg">Si registri</button></p>
   </form>
   <div class="installa-ios note" id="iosA" hidden><b>Prima di entrare, la installi sull'iPhone:</b> in Safari tocchi Condividi, poi «Aggiungi alla schermata Home», e apra ForoVivo dall'icona.</div>
 </section>
 
 <section id="v-attesa" hidden>
-  <h1>Account in attesa</h1>
+  <h1>Accesso non valido</h1>
   <div class="card stretta">
-    <p id="atTesto"></p>
-    <p class="note" id="atMsg" role="status"></p>
-    <div class="row"><button type="button" class="pri" id="atAncora">Controlli di nuovo</button><button type="button" id="atMail" hidden>Mandi di nuovo l'email</button><button type="button" class="ghost" id="atEsci">Esci</button></div>
+    <p>Questo accesso non è più attivo. Ne parli con il titolare: Le darà un nuovo PIN.</p>
+    <div class="row"><button type="button" class="pri" id="atEsci">Torna ai riquadri</button></div>
   </div>
 </section>
 
@@ -417,7 +434,7 @@ nav a:active{opacity:.65}
     <a class="azione" href="#report" data-k="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Report della sera<span data-h="Il PDF delle vendite di iPratico">Il PDF delle vendite di iPratico</span></a>
   </div>
   <div class="avvisi" id="avvisi"></div>
-  <div class="avvisi"><a class="avviso" id="avvisoPersone" href="#impostazioni" hidden><b></b><span>Scelga il ruolo in Impostazioni, sotto «Persone»</span></a><a class="avviso" id="avvisoApp" href="#impostazioni" hidden><b>Installi ForoVivo su questo dispositivo</b><span>Avrà la sua icona e si aprirà a schermo intero</span></a></div>
+  <div class="avvisi"><a class="avviso" id="avvisoApp" href="#impostazioni" hidden><b>Installi ForoVivo su questo dispositivo</b><span>Avrà la sua icona e si aprirà a schermo intero</span></a></div>
   <p class="togli"><button type="button" class="ghost" id="togliO">Togli merce rotta, scaduta o offerta</button></p>
   <div class="grid2 cruscotto"><div class="card" id="finisce" hidden></div><div class="card grafico" id="coperti" hidden></div></div>
 </section>
@@ -499,12 +516,23 @@ nav a:active{opacity:.65}
   <h1>Impostazioni</h1>
   <div class="grid2">
     <div class="card"><h2>Prodotti</h2><div class="row"><button class="pri" id="nuovoP2">Nuovo prodotto</button><button type="button" id="manuale2">Carico a mano</button></div><div id="importaB" hidden><p class="note">L'archivio è vuoto. Può copiare qui i prodotti e i collegamenti iPratico del vecchio gestionale.</p><button type="button" class="gold" id="importa">Importa i dati del vecchio gestionale</button></div></div>
-    <div class="card"><h2>App</h2><div><button class="gold" id="installa" hidden>Installa l'app</button></div><p class="note" id="installaN"></p><p class="note" id="iosN" hidden><b>iPhone:</b> in Safari tocchi Condividi, poi «Aggiungi alla schermata Home».</p><p class="note">Indirizzo: <span id="linkApp" style="overflow-wrap:anywhere"></span></p><p><button type="button" class="sm" id="copiaLink">Copia il link</button></p><p class="note" id="utente"></p><p><button type="button" class="sm" id="esci">Esci</button></p></div>
+    <div class="card"><h2>App</h2><div><button class="gold" id="installa" hidden>Installa l'app</button></div><p class="note" id="installaN"></p><p class="note" id="iosN" hidden><b>iPhone:</b> in Safari tocchi Condividi, poi «Aggiungi alla schermata Home».</p><p class="note">Indirizzo: <span id="linkApp" style="overflow-wrap:anywhere"></span></p><p><button type="button" class="sm" id="copiaLink">Copia il link</button></p><p class="note" id="utente"></p><p><button type="button" class="sm" id="esci">Cambia persona</button></p><form id="mioPin" class="mioPin" hidden novalidate><label>Il mio PIN nuovo<input id="mioPinV" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 cifre"></label><button class="sm">Cambia PIN</button><span class="note" id="mioPinM" role="status"></span></form></div>
   </div>
   <div class="card" style="margin-top:18px" id="cardPersone" hidden>
     <h2>Persone</h2>
-    <p class="note">Chi si registra resta in attesa finché non sceglie qui il suo ruolo. Personale: usa inventario, fatture e report. Amministratore: vede anche costi, incassi e Conti. Il ruolo vale dopo che la persona ha confermato la sua email.</p>
+    <p class="note">Ognuno entra toccando il suo riquadro e scrivendo il suo PIN. Personale: inventario, fatture e report. Amministratore: vede anche costi, incassi e Conti.</p>
     <div class="persone" id="persone"></div>
+    <form class="nuovaP" id="nuovaP" novalidate>
+      <label>Nome<input name="nome" maxlength="40" autocomplete="off" placeholder="Es. Mario"></label>
+      <label>Ruolo<select name="ruolo"><option value="personale">Personale</option><option value="amministratore">Amministratore</option></select></label>
+      <label>PIN<input name="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 cifre"></label>
+      <button class="pri">Aggiungi persona</button>
+    </form>
+    <p class="note" id="nuovaPM" role="status"></p>
+    <h3 class="collegaT">Altri telefoni e tablet</h3>
+    <p class="note">Mandi questo link a chi deve usare l'app: aprendolo, il suo telefono mostra i riquadri. Lo mandi solo a persone di fiducia.</p>
+    <p><button type="button" class="gold" id="collegaB">Collega un altro telefono</button></p>
+    <p class="note" id="collegaM" style="overflow-wrap:anywhere" role="status"></p>
   </div>
   <div class="card" style="margin-top:18px">
     <h2>Collegamenti iPratico</h2>
@@ -543,8 +571,17 @@ let P={},L={},A={},M=[],R=[];
 let C=null,INC={};
 let pronto=false;
 // persone: U = tutti gli account (solo chi amministra), IO = la scheda di chi usa l'app, ATT = schermata «in attesa»
-let U=null,IO=null,ATT=false,viaIo=null,nomeReg='',REG=false;
-const RUOLI=[['attesa','In attesa'],['personale','Personale'],['amministratore','Amministratore'],['bloccato','Senza accesso']];
+let U=null,IO=null,ATT=false,viaIo=null,CFG=null,TESS=null;
+const RUOLI=[['personale','Personale'],['amministratore','Amministratore'],['bloccato','Senza accesso']];
+// accesso con PIN: ogni persona ha un account nascosto (email interna, password = PIN + chiave del ristorante salvata sul dispositivo)
+const COLORI=['#9a7420','#0d0d0d','#3f6aa8','#8a3b2e','#4c6b4a','#6b4a7a','#c9a032','#2f6b6b'];
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const chiave=()=>ls.get('fv-chiave','');
+const mailPin=c=>'p-'+c+'@pin.'+(CFG?.projectId||'forovivo')+'.firebaseapp.com';
+const casuale=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')};
+const pinOk=v=>/^[0-9]{4}$/.test(v);
+const iniziali=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const chiaro=c=>c==='#c9a032';
 
 /* ---------- navigazione: 4 sezioni (Oggi, Inventario, Scarico fatture, Impostazioni), più le pagine che si aprono da Oggi e da Inventario ---------- */
 const viste={oggi:'oggi',report:'oggi',porta:'oggi',magazzino:'magazzino',conta:'magazzino',ordine:'magazzino',movimenti:'magazzino',fattura:'fattura',conti:'conti',impostazioni:'impostazioni'};
@@ -1638,7 +1675,7 @@ $('#manuale2').addEventListener('click',()=>dlgCarico());
 
 /* ---------- avvio ---------- */
 function renderAll(){
-  $('#navConti').hidden=!C;avvisoPersone();
+  $('#navConti').hidden=!C;curaChiave();
   segna();
   const id=dlgF.dataset.pan;if(dlg.open&&id){if(P[id])pannello(P[id]);else dlg.close()}
 }
@@ -1675,19 +1712,19 @@ function ascolta(){
     // Le copie salvate sul dispositivo non contano: si aspetta la risposta del server (anche quando i dati non sono cambiati)
     db.collection('costi').onSnapshot(s=>{if(s.metadata.fromCache)return;C={};for(const d of s.docs){const x=d.data();if(x&&+x.costo>=0)C[d.id]=x}renderAll()},()=>{if(C){C=null;renderAll()}},{includeMetadataChanges:true}),
     db.collection('incassi').orderBy('data','desc').limit(60).onSnapshot(s=>{if(s.metadata.fromCache)return;INC={};for(const d of s.docs){const x=d.data();if(x?.data)INC[x.data]=x}segna('oggi','report')},()=>{},{includeMetadataChanges:true}),
-    // account: li vede solo chi amministra
-    db.collection('utenti').onSnapshot(s=>{if(s.metadata.fromCache)return;U={};for(const d of s.docs)U[d.id]={...d.data(),id:d.id};avvisoPersone();segna('impostazioni')},()=>{if(U){U=null;avvisoPersone();segna('impostazioni')}},{includeMetadataChanges:true})
+    // persone: i riquadri di questo dispositivo si aggiornano a ogni ingresso
+    db.collection('utenti').onSnapshot(s=>{if(s.metadata.fromCache)return;U={};for(const d of s.docs)U[d.id]={...d.data(),id:d.id};salvaTessere();segna('impostazioni')},()=>{if(U){U=null;segna('impostazioni')}},{includeMetadataChanges:true})
   ];
 }
 function entrato(u){
-  utente=u;IO=null;$('#v-accesso').hidden=true;$('#utente').textContent='Accesso come '+u.email;
-  // la scheda dell'account: se manca si crea «in attesa»; quando chi amministra cambia il ruolo, l'app riparte da sola
-  const r=db.ref('utenti/'+u.uid);
-  viaIo=fb.onSnapshot(r,{includeMetadataChanges:true},s=>{
+  utente=u;IO=null;chiudiPin();$('#v-accesso').hidden=true;$('#utente').textContent='Accesso come '+(TESS?.n||u.email);
+  // la scheda della persona: se chi amministra cambia il ruolo o la toglie, l'app riparte da sola
+  viaIo=fb.onSnapshot(db.ref('utenti/'+u.uid),{includeMetadataChanges:true},s=>{
     if(s.metadata.fromCache)return;
-    if(!s.exists()){fb.setDoc(r,{email:u.email||'',nome:(nomeReg||u.displayName||'').trim().slice(0,80),ruolo:'attesa',t:Date.now()}).catch(e=>console.error(e));return}
-    const prima=IO?.ruolo;IO=s.data();
-    if(prima&&prima!==IO.ruolo)riparti();else if(ATT)testoAttesa()
+    const prima=IO;IO=s.exists()?s.data():null;
+    if(IO)$('#utente').textContent='Accesso come '+IO.nome;
+    $('#mioPin').hidden=!IO;
+    if(prima&&(!IO||prima.ruolo!==IO.ruolo))riparti();
   },e=>console.error(e));
   dentro();
 }
@@ -1697,94 +1734,157 @@ function dentro(){
   vista='';altezzaNav();route();ascolta();
 }
 function ferma(){for(const f of via)f();via=[];pronto=false;P={};L={};A={};M=[];R=[];C=null;INC={};U=null}
-async function riparti(){ferma();try{await fb.reload(utente);await utente.getIdToken(true)}catch(e){console.error(e)}if(utente)dentro()}
-function testoAttesa(){
-  const u=utente;if(!u)return;
-  $('#atMail').hidden=u.emailVerified;
-  $('#atTesto').textContent=IO?.ruolo==='bloccato'?'Questo account non ha più accesso al gestionale. Se pensa che sia un errore, ne parli con il titolare.'
-    :!u.emailVerified?'Le abbiamo mandato un\'email a '+u.email+': apra il link per confermare l\'indirizzo. Poi un amministratore sceglierà il Suo ruolo e potrà entrare.'
-    :'Email confermata. Ora un amministratore deve scegliere il Suo ruolo: appena lo fa, l\'app si apre da sola.';
-}
+async function riparti(){ferma();try{await utente?.getIdToken(true)}catch(e){console.error(e)}if(utente)dentro()}
 function inAttesa(){
   if(ATT)return;ferma();ATT=true;renderAll();
-  $('#nav').hidden=true;for(const x in viste)$('#v-'+x).hidden=true;stato();
-  $('#atMsg').textContent='';testoAttesa();$('#v-attesa').hidden=false;
+  $('#nav').hidden=true;for(const x in viste)$('#v-'+x).hidden=true;stato();$('#v-attesa').hidden=false;
 }
 function uscito(){
-  ferma();if(viaIo){viaIo();viaIo=null}utente=null;IO=null;nomeReg='';ATT=false;vista='';renderAll();
+  chiaveFatta=false;ferma();if(viaIo){viaIo();viaIo=null}utente=null;IO=null;TESS=null;ATT=false;vista='';renderAll();
   $('#nav').hidden=true;for(const x in viste)$('#v-'+x).hidden=true;stato();
-  $('#v-attesa').hidden=true;$('#v-accesso').hidden=false;aggiornaInstalla();
+  $('#v-attesa').hidden=true;$('#v-accesso').hidden=false;renderTessere();scaricaTessere();aggiornaInstalla();
 }
-$('#atAncora').onclick=async e=>{
-  const b=e.currentTarget,m=$('#atMsg');if(!utente)return;b.disabled=true;m.className='note';m.innerHTML=corre('Controllo…');
-  try{await riparti()}
-  catch(err){m.className='note err';m.textContent=msgAccesso(err)}
-  b.disabled=false;
-};
-$('#atMail').onclick=async()=>{
-  const m=$('#atMsg');if(!utente)return;
-  try{auth.languageCode='it';await fb.sendEmailVerification(utente);m.className='note';m.textContent='Email mandata di nuovo a '+utente.email+'. Controlli anche la posta indesiderata.'}
-  catch(err){m.className='note err';m.textContent=msgAccesso(err)}
-};
 $('#atEsci').onclick=()=>{if(auth)fb.signOut(auth)};
-/* ---------- persone (solo chi amministra) ---------- */
-function avvisoPersone(){
-  const a=$('#avvisoPersone'),n=C&&U?Object.values(U).filter(p=>p.ruolo==='attesa'&&p.id!==utente?.uid).length:0;
-  a.hidden=!n;if(n)a.querySelector('b').textContent=n===1?'Una persona aspetta l\'approvazione':n+' persone aspettano l\'approvazione';
-  // chi amministra per la lista delle regole ha la scheda «in attesa»: la porta ad «amministratore»
-  if(C&&IO&&IO.ruolo!=='amministratore'&&utente){IO={...IO,ruolo:'amministratore'};db.doc('utenti/'+utente.uid).update({ruolo:'amministratore',t:Date.now()})}
+/* ---------- riquadri e PIN ---------- */
+// i riquadri: chi amministra li pubblica in tessere/<chiave>, che si apre solo conoscendo la chiave (anche senza essere entrati)
+let tessPub='';
+function salvaTessere(){
+  if(!U)return;
+  const l=Object.values(U).filter(p=>p.ruolo!=='bloccato'&&p.codice).map(p=>({c:p.codice,n:p.nome,k:p.colore})).sort((a,b)=>a.n.localeCompare(b.n,'it'));
+  ls.set('fv-tessere',l);
+  const k=chiave(),j=JSON.stringify(l);
+  if(C&&k&&j!==tessPub){tessPub=j;fb.setDoc(db.ref('tessere/'+k),{l,t:Date.now()}).catch(e=>{console.error(e);tessPub=''})}
 }
+async function scaricaTessere(){
+  const k=chiave();if(!k||!db||utente)return;
+  try{const s=await fb.getDoc(db.ref('tessere/'+k));if(s.exists()){ls.set('fv-tessere',s.data().l||[]);if(!utente)renderTessere()}}catch(e){console.error(e)}
+}
+function iconaT(t){return `<span class="tess-i${chiaro(t.k)?' chiaro':''}" style="--c:${esc(t.k||COLORI[0])}">${esc(iniziali(t.n))}</span>`}
+function renderTessere(){
+  const l=ls.get('fv-tessere',[]),col=!!chiave();
+  $('#tessere').innerHTML=col?l.map(t=>`<button type="button" class="tessera" data-c="${esc(t.c)}">${iconaT(t)}<span>${esc(t.n)}</span></button>`).join(''):'';
+  $('#tessere').hidden=!col||!l.length;$('#nonCollegato').hidden=col;
+  if(col&&!l.length){$('#nonCollegato').hidden=false;$('#nonCollegato').textContent='Non ci sono ancora persone: il titolare entra con «Accesso del titolare» e le aggiunge in Impostazioni.'}
+  else $('#nonCollegato').textContent='Questo dispositivo non è ancora collegato. Apra il link di collegamento che Le ha mandato il titolare.';
+  $('#fAcc').hidden=!(!col||$('#fAcc').dataset.aperto);
+  $('#aTitolare').hidden=!$('#fAcc').hidden;
+  $('#aTit').textContent=col&&l.length?'Chi entra?':'Accesso';
+}
+let pinV='';
+function apriPin(t){
+  TESS=t;pinV='';$('#pinI').outerHTML=iconaT(t).replace('class="tess-i','id="pinI" class="tess-i');$('#pinN').textContent=t.n;
+  $('#tessere').hidden=true;$('#pinP').hidden=false;$('#aTitolare').hidden=true;$('#fAcc').hidden=true;$('#aTit').textContent='Ciao';
+  puntini();pinMsg(attesaPin()?'':'Scriva il Suo PIN');
+}
+function chiudiPin(){pinV='';$('#pinP').hidden=true;renderTessere()}
+function puntini(){[...$('#pinPunti').children].forEach((i,k)=>i.classList.toggle('on',k<pinV.length))}
+function pinMsg(t,err){const m=$('#pinMsg');m.className='note'+(err?' err':'');m.textContent=t}
+// dopo 5 PIN sbagliati su questo dispositivo si aspetta: 1 minuto, poi un minuto in più a ogni errore
+function attesaPin(){const e=ls.get('fv-errori',{n:0,fino:0}),s=Math.ceil((e.fino-Date.now())/1000);if(s>0){pinMsg('Troppi PIN sbagliati: riprovi tra '+(s>60?Math.ceil(s/60)+' minuti':s+' secondi')+'.',true);return true}return false}
+async function provaPin(){
+  if(attesaPin()){pinV='';puntini();return}
+  const t=TESS,pin=pinV;pinMsg('');$('#pinMsg').innerHTML=corre('Accesso…');
+  try{await fb.signInWithEmailAndPassword(auth,mailPin(t.c),pin+chiave());ls.set('fv-errori',{n:0,fino:0})}
+  catch(err){
+    pinV='';puntini();const p=$('#pinPunti');p.classList.remove('no');void p.offsetWidth;p.classList.add('no');
+    if(err.code==='auth/invalid-credential'||err.code==='auth/wrong-password'||err.code==='auth/user-not-found'){
+      const e=ls.get('fv-errori',{n:0,fino:0});e.n++;if(e.n>=5)e.fino=Date.now()+60000*(e.n-4);ls.set('fv-errori',e);
+      if(!attesaPin())pinMsg('PIN sbagliato. Riprovi.',true);
+    }else pinMsg(msgAccesso(err),true);
+  }
+}
+function tasto(k){
+  if($('#pinP').hidden)return;
+  if(k==='x')return chiudiPin();
+  if(k==='c'){pinV=pinV.slice(0,-1);puntini();return}
+  if(pinV.length>=4||!/^[0-9]$/.test(k))return;
+  pinV+=k;puntini();if(pinV.length===4)provaPin();
+}
+$('#tessere').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const t=ls.get('fv-tessere',[]).find(x=>x.c===b.dataset.c);if(t)apriPin(t)});
+$('#tastierino').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)tasto(b.dataset.k)});
+addEventListener('keydown',e=>{if($('#v-accesso').hidden||$('#pinP').hidden)return;if(/^[0-9]$/.test(e.key))tasto(e.key);else if(e.key==='Backspace')tasto('c');else if(e.key==='Escape')tasto('x')});
+$('#aTitolare').onclick=()=>{$('#fAcc').dataset.aperto=1;renderTessere();$('#aEm').focus()};
+const msgAccesso=e=>({'auth/invalid-credential':'Email o password non corrette.','auth/wrong-password':'Email o password non corrette.','auth/user-not-found':'Email o password non corrette.','auth/invalid-email':'L\'email non è scritta bene.','auth/missing-password':'Scriva la password.','auth/missing-email':'Scriva l\'email.','auth/too-many-requests':'Troppi tentativi: riprovi tra qualche minuto.','auth/network-request-failed':'Nessuna connessione: per entrare serve internet.','auth/user-disabled':'Questo account è disattivato.','auth/requires-recent-login':'Per sicurezza tocchi «Cambia persona», rientri con il PIN di adesso e riprovi.'}[e.code]||'Accesso non riuscito ('+(e.code||e.message)+').');
+$('#fAcc').addEventListener('submit',async e=>{
+  e.preventDefault();const b=$('#aOk'),m=$('#aMsg');m.className='note';m.textContent='';
+  if(!auth){m.className='note err';m.textContent='L\'app non è ancora pronta: attenda un istante e riprovi.';return}
+  b.disabled=true;b.textContent='Accesso…';m.innerHTML=corre('Accesso in corso…');
+  try{await fb.signInWithEmailAndPassword(auth,$('#aEm').value.trim(),$('#aPw').value);$('#aPw').value='';m.textContent='';delete $('#fAcc').dataset.aperto}
+  catch(err){m.className='note err';m.textContent=msgAccesso(err)}
+  b.disabled=false;b.textContent='Entra';
+});
+/* ---------- chiave del ristorante: la crea il primo amministratore, i suoi dispositivi la ricevono ---------- */
+let chiaveFatta=false;
+async function curaChiave(){
+  if(!C||!utente||chiaveFatta)return;chiaveFatta=true;
+  try{
+    const r=db.ref('dispositivi/chiave'),s=await fb.getDoc(r);
+    if(s.exists())ls.set('fv-chiave',s.data().s);
+    else{const k=chiave()||casuale(48);await fb.setDoc(r,{s:k});ls.set('fv-chiave',k)}
+    tessPub='';salvaTessere();
+  }catch(e){console.error(e);chiaveFatta=false}
+}
+/* ---------- persone (solo chi amministra) ---------- */
 function renderPersone(){
   const card=$('#cardPersone');card.hidden=!C||!U;if(card.hidden)return;
-  const o={attesa:0,amministratore:1,personale:2,bloccato:3},nome=p=>p.nome||p.email;
-  const l=Object.values(U).sort((a,b)=>(o[a.ruolo]??9)-(o[b.ruolo]??9)||nome(a).localeCompare(nome(b),'it'));
-  $('#persone').innerHTML=l.map(p=>`<div class="persona${p.ruolo==='attesa'?' nuova':''}" data-u="${esc(p.id)}"><div><b>${esc(nome(p))}</b>${p.nome?`<span class="note">${esc(p.email)}</span>`:''}</div>${p.id===utente?.uid?'<span class="tag">Lei · '+esc((RUOLI.find(r=>r[0]===p.ruolo)||['',''])[1])+'</span>':`<select aria-label="Ruolo di ${esc(nome(p))}">${RUOLI.map(([v,t])=>`<option value="${v}"${v===p.ruolo?' selected':''}>${t}</option>`).join('')}</select>`}</div>`).join('')||'<p class="note">Nessun account.</p>';
+  const o={amministratore:0,personale:1,bloccato:2};
+  const l=Object.values(U).sort((a,b)=>(o[a.ruolo]??9)-(o[b.ruolo]??9)||(a.nome||'').localeCompare(b.nome||'','it'));
+  $('#persone').innerHTML=l.map(p=>`<div class="persona${p.ruolo==='bloccato'?' spento':''}" data-u="${esc(p.id)}"><div style="display:flex;gap:10px;align-items:center">${iconaT({n:p.nome,k:p.colore}).replace('class="tess-i','style="width:40px;height:40px;font-size:16px;border-radius:10px" class="tess-i')}<b>${esc(p.nome)}${p.id===utente?.uid?' <span class="tag">Lei</span>':''}</b></div><div class="az">${p.id===utente?.uid?'':`<select aria-label="Ruolo di ${esc(p.nome)}">${RUOLI.map(([v,t])=>`<option value="${v}"${v===p.ruolo?' selected':''}>${t}</option>`).join('')}</select>`}<input class="pinN" inputmode="numeric" maxlength="4" placeholder="PIN" aria-label="Nuovo PIN di ${esc(p.nome)}" autocomplete="off"><button type="button" class="sm nuovoPin">Nuovo PIN</button></div></div>`).join('')||'<p class="note">Nessuna persona ancora. Aggiunga per primo se stesso, così le prossime volte entra dal riquadro.</p>';
 }
 $('#persone').addEventListener('change',e=>{
   const s=e.target.closest('select'),id=s?.closest('[data-u]')?.dataset.u;if(!id||!U?.[id])return;
-  db.doc('utenti/'+id).update({ruolo:s.value,t:Date.now()});stato('','Ruolo di '+(U[id].nome||U[id].email)+': '+s.selectedOptions[0].textContent+'.');
+  db.doc('utenti/'+id).update({ruolo:s.value,t:Date.now()});stato('','Ruolo di '+U[id].nome+': '+s.selectedOptions[0].textContent+'.');
 });
-const msgAccesso=e=>({'auth/invalid-credential':'Email o password non corrette.','auth/wrong-password':'Email o password non corrette.','auth/user-not-found':'Email o password non corrette.','auth/invalid-email':'L\'email non è scritta bene.','auth/missing-password':'Scriva la password.','auth/missing-email':'Scriva l\'email.','auth/too-many-requests':'Troppi tentativi: riprovi tra qualche minuto.','auth/network-request-failed':'Nessuna connessione: per entrare serve internet.','auth/user-disabled':'Questo account è disattivato.','auth/email-already-in-use':'Con questa email c\'è già un account: tocchi «Entri» e, se serve, «Password dimenticata?».','auth/weak-password':'La password deve avere almeno 8 caratteri.','auth/operation-not-allowed':'La registrazione non è attiva: ne parli con il titolare.'}[e.code]||'Accesso non riuscito ('+(e.code||e.message)+').');
-function modoAccesso(reg){
-  REG=reg;$('#aTit').textContent=reg?'Registrazione':'Accesso';
-  $('#aNomeL').hidden=$('#aPw2L').hidden=$('#aPwN').hidden=!reg;$('#aPersa').hidden=reg;
-  $('#aPw').autocomplete=reg?'new-password':'current-password';
-  $('#aOk').textContent=reg?'Crea l\'account':'Entra';
-  $('#aDom').textContent=reg?'Ha già un account?':'Non ha ancora un account?';$('#aReg').textContent=reg?'Entri':'Si registri';
-  $('#aMsg').className='note';$('#aMsg').textContent='';
+// un account nascosto nuovo, creato da una seconda istanza: chi amministra resta dentro
+async function nuovoAccount(pin){
+  const k=chiave();if(!k)throw new Error('questo dispositivo non ha ancora la chiave del ristorante: ricarichi l\'app');
+  const a2=fb.initializeApp(CFG,'persona-'+Date.now()),au=fb.initializeAuth(a2,{persistence:fb.inMemoryPersistence});
+  if(EMU)fb.connectAuthEmulator(au,'http://127.0.0.1:9099',{disableWarnings:true});
+  const codice=casuale(12),c=await fb.createUserWithEmailAndPassword(au,mailPin(codice),pin+k);
+  await fb.signOut(au).catch(()=>{});return{uid:c.user.uid,codice};
 }
-$('#aReg').onclick=()=>{modoAccesso(!REG);(REG?$('#aNome'):$('#aEm')).focus()};
-$('#fAcc').addEventListener('submit',async e=>{
-  e.preventDefault();const b=$('#aOk'),m=$('#aMsg'),em=$('#aEm').value.trim(),pw=$('#aPw').value;m.className='note';m.textContent='';
-  if(!auth){m.className='note err';m.textContent='L\'app non è ancora pronta: attenda un istante e riprovi.';return}
+const scriviP=(p,v)=>fb.setDoc(db.ref(p),v);
+$('#nuovaP').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.currentTarget,m=$('#nuovaPM'),nome=f.nome.value.trim().replace(/\s+/g,' '),pin=f.pin.value.trim(),b=f.querySelector('button');
   const no=t=>{m.className='note err';m.textContent=t};
-  if(REG){
-    const nome=$('#aNome').value.trim();
-    if(nome.length<2)return no('Scriva nome e cognome.');
-    if(!em)return no('Scriva l\'email.');
-    if(pw.length<8)return no('La password deve avere almeno 8 caratteri.');
-    if(pw!==$('#aPw2').value)return no('Le due password non sono uguali.');
-    b.disabled=true;m.innerHTML=corre('Creazione dell\'account…');nomeReg=nome;
-    try{
-      const c=await fb.createUserWithEmailAndPassword(auth,em,pw);
-      try{await fb.updateProfile(c.user,{displayName:nome})}catch(x){console.error(x)}
-      try{auth.languageCode='it';await fb.sendEmailVerification(c.user)}catch(x){console.error(x)}
-      $('#aPw').value=$('#aPw2').value='';m.textContent='';modoAccesso(false);
-    }catch(err){no(msgAccesso(err))}
-    b.disabled=false;return;
-  }
-  b.disabled=true;b.textContent='Accesso…';m.innerHTML=corre('Accesso in corso…');
-  try{await fb.signInWithEmailAndPassword(auth,em,pw);$('#aPw').value='';m.textContent=''}
-  catch(err){no(msgAccesso(err))}
-  b.disabled=false;b.textContent='Entra';
+  if(nome.length<2)return no('Scriva il nome.');
+  if(!pinOk(pin))return no('Il PIN deve avere 4 cifre.');
+  if(Object.values(U||{}).some(p=>p.ruolo!=='bloccato'&&p.nome.toLowerCase()===nome.toLowerCase()))return no('C\'è già una persona con questo nome.');
+  b.disabled=true;m.className='note';m.innerHTML=corre('Creazione…');
+  try{
+    const {uid,codice}=await nuovoAccount(pin),colore=COLORI[Object.keys(U||{}).length%COLORI.length];
+    await scriviP('utenti/'+uid,{nome,ruolo:f.ruolo.value,codice,colore,t:Date.now()});
+    f.reset();m.className='note';m.textContent=nome+' è stato aggiunto. Da ora vede il suo riquadro su ogni dispositivo collegato.';
+  }catch(err){no('Non riuscito: '+(err.code||err.message))}
+  b.disabled=false;
 });
-$('#aPersa').onclick=async()=>{
-  const em=$('#aEm').value.trim(),m=$('#aMsg');
-  if(!em){m.className='note err';m.textContent='Scriva prima la Sua email, poi tocchi di nuovo «Password dimenticata?».';return}
-  if(!auth)return;
-  try{await fb.sendPasswordResetEmail(auth,em);m.className='note';m.textContent='Se l\'email è registrata, riceverà un messaggio per scegliere una nuova password.'}
-  catch(err){m.className='note err';m.textContent=msgAccesso(err)}
+// nuovo PIN per un'altra persona: senza server non si cambia la password di un altro, quindi nuovo account e la scheda vecchia si toglie
+$('#persone').addEventListener('click',async e=>{
+  const b=e.target.closest('.nuovoPin'),row=b?.closest('[data-u]'),id=row?.dataset.u,p=U?.[id];if(!p)return;
+  const pin=row.querySelector('.pinN').value.trim();
+  if(!pinOk(pin)){stato('err','Scriva accanto un PIN di 4 cifre, poi tocchi «Nuovo PIN».');row.querySelector('.pinN').focus();return}
+  b.disabled=true;
+  try{
+    if(id===utente.uid){await fb.updatePassword(utente,pin+chiave());stato('','Il Suo PIN è cambiato.');b.disabled=false;return}
+    const {uid,codice}=await nuovoAccount(pin);
+    await scriviP('utenti/'+uid,{nome:p.nome,ruolo:p.ruolo==='bloccato'?'personale':p.ruolo,codice,colore:p.colore||COLORI[0],t:Date.now()});
+    await fb.deleteDoc(db.ref('utenti/'+id));
+    stato('','Nuovo PIN per '+p.nome+'. Quello vecchio non vale più.');
+  }catch(err){stato('err','Nuovo PIN non riuscito: '+msgAccesso(err))}
+  b.disabled=false;
+});
+$('#collegaB').onclick=async()=>{
+  const k=chiave(),m=$('#collegaM');if(!k){m.textContent='Attenda un istante e riprovi.';return}
+  const link=location.origin+location.pathname+'#collega='+k;
+  try{if(navigator.share){await navigator.share({title:'ForoVivo',text:'Apra questo link per usare ForoVivo su questo telefono',url:link});m.textContent='Link mandato.';return}}catch(err){if(err.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(link);m.textContent='Link copiato: lo incolli in un messaggio. '+link}catch{m.textContent=link}
 };
+$('#mioPin').addEventListener('submit',async e=>{
+  e.preventDefault();const v=$('#mioPinV').value.trim(),m=$('#mioPinM');
+  if(!pinOk(v)){m.className='note err';m.textContent='4 cifre.';return}
+  try{await fb.updatePassword(utente,v+chiave());$('#mioPinV').value='';m.className='note';m.textContent='PIN cambiato.'}
+  catch(err){m.className='note err';m.textContent=msgAccesso(err)}
+});
 $('#esci').onclick=()=>{if(auth)fb.signOut(auth)};
 $('#importa').onclick=async e=>{
   const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tocchi di nuovo per importare';return}
@@ -1829,7 +1929,7 @@ function gemini(app){
 async function avvia(){
   $('#linkApp').textContent=location.origin+location.pathname.replace(/index\.html$/,'');
   try{fb=await import('./lib/firebase.js')}catch(e){stato('err','Non riesco ad aprire l\'app: controlli la connessione e la riapra.');return}
-  const cfg=EMU?{apiKey:'demo-key',authDomain:'demo-forovivo.firebaseapp.com',projectId:'demo-forovivo',appId:'demo'}:FB_CONFIG;
+  const cfg=CFG=EMU?{apiKey:'demo-key',authDomain:'demo-forovivo.firebaseapp.com',projectId:'demo-forovivo',appId:'demo'}:FB_CONFIG;
   if(!cfg.projectId){stato('err','L\'app non è ancora collegata al suo archivio.');return}
   const app=fb.initializeApp(cfg);
   if(!EMU&&APPCHECK_KEY)try{fb.initializeAppCheck(app,{provider:new fb.ReCaptchaV3Provider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.error(e)}
@@ -1841,6 +1941,9 @@ async function avvia(){
   fb.onAuthStateChanged(auth,u=>u?entrato(u):uscito());
 }
 $('#nav').hidden=true;for(const x in viste)$('#v-'+x).hidden=true;
+// link di collegamento: salva la chiave del ristorante e la toglie dalla barra e dalla cronologia
+{const m=location.hash.match(/^#collega=([a-z0-9]{40,100})$/);if(m){ls.set('fv-chiave',m[1]);history.replaceState(null,'',location.pathname+location.search)}}
+renderTessere();
 avvia();
 /* ---------- installazione dell'app ---------- */
 let promptInst=null;
