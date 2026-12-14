@@ -264,6 +264,24 @@ dialog form{padding:22px;display:grid;gap:14px;text-align:center}
 @keyframes om-ombra-salto{0%,100%{transform:none}14%,70%{transform:scaleX(1.12)}45%{transform:scaleX(.55);opacity:.45}}
 @keyframes om-scintilla{0%{transform:scale(0)}45%{transform:scale(1.15) rotate(45deg)}100%{transform:scale(0) rotate(90deg)}}
 @media(prefers-reduced-motion:reduce){.attesa,.attesa *,.fatto *{animation:none!important}.puntini i{opacity:.6}}
+/* food cost: lo vede solo il titolare */
+.fc.alto{color:var(--red)}
+.fcTesta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 18px;margin:4px 0 2px;padding:12px 16px;border:1px solid var(--goldf);border-radius:14px;background:var(--soft)}
+main .fcTesta p{margin:0}
+.fcTesta .note{display:block}
+#tabL td .note{display:block}
+.fcBox{margin:0;padding:12px 14px;border:1px solid var(--goldf);border-radius:12px;background:var(--soft);font-size:15px}
+.conti{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:8px}
+.conti div{display:grid;gap:2px;padding:10px 8px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.conti span{font-size:13px;color:var(--mut)}
+.conti b{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+.conti .tot{border-color:var(--goldf)}.conti .tot b{color:var(--gold)}
+.carF{text-align:end}
+.costi{display:grid;text-align:start}
+.costi .gruppoU{margin:14px 0 2px;color:var(--ink);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.kRiga{display:grid;grid-template-columns:1fr 104px;gap:10px;align-items:center;justify-items:stretch;text-align:start;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:15px;font-weight:500}
+.kRiga .note{display:block;font-weight:400}
+.kRiga input{min-height:40px}
 [hidden]{display:none!important}
 #fAcc{gap:14px}#fAcc input{text-align:start;text-align-last:auto}#aMsg:empty{display:none}#aMsg.err{color:var(--red)}
 .installa-ios{border:1px solid var(--goldf);border-radius:14px;padding:14px 16px;background:var(--soft);max-width:520px;margin:18px auto 0}
@@ -472,6 +490,8 @@ const quanti=(n,uno,tanti)=>n===1?'1 '+uno:fmt(n)+' '+tanti;
 
 let db=null,ai=null,fb=null,auth=null,utente=null,via=[];
 let P={},L={},A={},M=[],R=[];
+// food cost: C = costi d'acquisto per prodotto (null = chi usa l'app non li vede: li legge solo il titolare), INC = incassi delle serate per data
+let C=null,INC={};
 let pronto=false;
 
 /* ---------- navigazione: 4 sezioni (Oggi, Inventario, Scarico fatture, Impostazioni), più le pagine che si aprono da Oggi e da Inventario ---------- */
@@ -526,6 +546,120 @@ const movQ=r=>{const p=P[r.p];return aCl(p)&&r.unita==='bottiglie'&&Math.abs(r.q
 const perCategoria=ids=>{const s=new Set(ids),ps=prodotti().filter(p=>s.has(p.id));return cats(ps).map(c=>[c,ps.filter(p=>cat(p)===c).map(p=>p.id)])};
 function opzProdotti(sel,extra=''){const ps=prodotti();return extra+cats(ps).map(c=>`<optgroup label="${esc(c)}">${ps.filter(p=>cat(p)===c).map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.nome)} (${esc(p.unita)})</option>`).join('')}</optgroup>`).join('')}
 
+/* ---------- food cost: costo d'acquisto dei prodotti, costo e guadagno di ogni voce, guadagno della serata (solo il titolare) ---------- */
+// i costi sono senza IVA e per unità dell'inventario (bottiglia, kg, pezzo…); prezzi in carta e importi del report hanno l'IVA
+const eur=(n,d=2)=>(+n||0).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d})+'\u00a0€';
+const aUn=p=>({bottiglie:'a bottiglia',lattine:'a lattina',pezzi:'a pezzo',buste:'a busta',confezioni:'a confezione',fusti:'a fusto',litri:'al litro',kg:'al kg'})[p?.unita]||'per '+(p?.unita||'unità');
+const ivaV=l=>+l?.iva>0?+l.iva:10;
+const netto=(e,iva)=>(+e||0)/(1+(+iva||10)/100);
+const costo=id=>C&&C[id]&&+C[id].costo>=0?+C[id].costo:null;
+const fcCl=x=>x>.35?' alto':'';
+const pct=x=>Math.round((+x||0)*100)+'%';
+// costo di un pezzo venduto: dose × costo di ogni prodotto; «manca» = prodotti senza costo
+function costoVoce(l){
+  const xs=l&&!l.ignora?(l.righe||[]).filter(x=>P[x.p]&&x.q):[];let c=0;const manca=[];
+  for(const x of xs){const k=costo(x.p);if(k==null)manca.push(x.p);else c+=x.q*k}
+  return{c,manca,n:xs.length};
+}
+// prezzo medio di ogni voce nell'ultima serata in cui è stata venduta: serve quando manca il prezzo in carta
+function prezziReport(){
+  const m={};
+  for(const r of Object.values(INC).sort((a,b)=>b.data.localeCompare(a.data)))for(const x of r.vendite||[]){if(!(x.q>0&&x.e>0))continue;const l=link(x.v),k=l?l.k||norm(l.voce):norm(x.v);if(!(k in m))m[k]=x.e/x.q}
+  return m;
+}
+const prezzoVoce=(l,pm)=>+l?.prezzo>0?+l.prezzo:pm?.[l.k||norm(l.voce)]??null;
+// guadagno di una serata salvata: incasso senza IVA meno il costo di quello che è uscito dall'inventario
+function guadagnoSera(r){
+  const i=r&&INC[r.data];if(!C||!i||!(i.vendite||[]).length)return null;
+  const lordo=i.vendite.reduce((a,x)=>a+(+x.e||0),0),k=lordo>0&&+i.incasso>0?i.incasso/lordo:1;
+  const nt=i.vendite.reduce((a,x)=>a+netto(x.e,ivaV(link(x.v))),0)*k;
+  const ps=Object.entries(r.scarichi||{});let cm=0,manca=0;for(const[p,q]of ps){const c=costo(p);if(c==null)manca++;else cm+=q*c}
+  if(ps.length&&manca/ps.length>.2)return null;
+  return{incasso:+i.incasso||lordo,netto:nt,costo:cm,g:nt-cm,manca};
+}
+// in Oggi e negli ultimi report: «circa» finché manca il costo di qualche prodotto della serata
+const conGuadagno=r=>{const g=guadagnoSera(r);return g?' · guadagno '+(g.manca?'circa ':'')+eur(g.g,0):''};
+const rigaCosto=p=>!C?'':`<p class="note" style="margin:0">${costo(p.id)!=null?`Costo d'acquisto <b>${eur(costo(p.id))}</b> ${esc(aUn(p))}${C[p.id].rif?'<br>'+esc(C[p.id].rif):''}`:'Costo d\'acquisto non indicato: lo scriva in «Modifica»'}</p>`;
+const campoCosto=p=>`<label>Costo d'acquisto senza IVA, in euro <span id="pKu">${esc(aUn(p))}</span><input id="pK" type="number" step="any" min="0" inputmode="decimal" value="${p.id&&costo(p.id)!=null?esc(costo(p.id)):''}" placeholder="Facoltativo: lo scrivono anche le fatture"></label>`;
+async function scriviCosti(xs){for(let i=0;i<xs.length;i+=4)await Promise.all(xs.slice(i,i+4).map(async x=>{if(await scriviDoc('costi/'+x.p,x)&&C)C[x.p]=x}))}
+// costo scritto a mano: si salva solo se è cambiato; un campo svuotato toglie il costo
+async function salvaCosto(id,v){
+  v=String(v??'').trim().replace(',','.');const k=v===''?null:Math.round(+v*1e4)/1e4;
+  if(k===costo(id)||(k!=null&&!(k>=0)))return;
+  if(k==null){await db.doc('costi/'+id).delete();if(C)delete C[id];return}
+  await scriviCosti([{p:id,costo:k,rif:'Scritto a mano il '+dataF(oggi()),t:Date.now()}]);
+}
+// alla conferma di una fattura il costo di ogni prodotto diventa quello della fattura (media delle sue righe), senza IVA e per unità dell'inventario
+async function costiFattura(f){
+  const m={};for(const r of f.righe)if(P[r.p]&&r.prezzo>0&&r.f>0&&r.qta>0){const x=m[r.p]=m[r.p]||{e:0,u:0};x.e+=r.prezzo*r.qta;x.u+=r.qta*r.f}
+  const rif=['Fattura',String(f.fornitore||'').trim(),f.numero&&'n. '+f.numero,f.data&&'del '+dataF(f.data)].filter(Boolean).join(' '),t=Date.now();
+  await scriviCosti(Object.entries(m).map(([p,x])=>({p,costo:Math.round(x.e/x.u*1e4)/1e4,rif,t})));
+}
+// gli incassi della serata (voce, pezzi, importo con IVA): li salva chi scarica il report, li legge solo il titolare
+async function scriviIncasso(g){
+  const vend=V.righe.filter(r=>r.e!=null&&r.qta>0).map(r=>({v:r.voce,q:r.qta,e:r3(r.e)}));if(!vend.length)return;
+  const x={data:g,vendite:vend,incasso:Math.round((+V.incasso>0?+V.incasso:vend.reduce((a,v)=>a+v.e,0))*100)/100,t:Date.now()};
+  INC[g]=x;await scriviDoc('incassi/'+g,x);
+}
+// «Guadagno della serata» nel report: importi del report meno il costo di quello che esce dall'inventario
+function sezGuadagno(tot){
+  const vs=V.righe.filter(r=>r.e!=null&&r.qta>0);
+  if(!vs.length)return '<h3>Guadagno della serata</h3><p class="note" style="margin:0">Questo report non ha gli importi: il guadagno si calcola con il PDF di iPratico.</p>';
+  const lordo=vs.reduce((a,r)=>a+r.e,0),inc=+V.incasso>0?+V.incasso:lordo,k=lordo>0?inc/lordo:1;
+  const iv=r=>ivaV(link(r.voce)),nt=vs.reduce((a,r)=>a+netto(r.e,iv(r)),0)*k;
+  const ids=Object.keys(tot);let cm=0;const manca=[];for(const p of ids){const c=costo(p);if(c==null)manca.push(p);else cm+=tot[p]*c}
+  // il guadagno si mostra quando almeno 8 prodotti su 10 della serata hanno il costo: con meno sarebbe un numero sbagliato
+  const poco=ids.length>0&&manca.length/ids.length>.2,sc=lordo-inc,scT=Math.abs(sc)<.01?'':sc>0?'sconti sugli scontrini '+eur(sc):'maggiorazioni '+eur(-sc);
+  const nomi=esc(manca.slice(0,3).map(p=>P[p].nome).join(', ')+(manca.length>3?' e altri':'')),come=' Li scriva in Impostazioni, «Costi d\'acquisto», oppure carichi le fatture: si aggiornano da sole.';
+  if(poco)return `<h3>Guadagno della serata</h3>
+   <div class="conti"><div><span>Incasso</span><b>${eur(inc)}</b></div><div><span>Senza IVA</span><b>${eur(nt)}</b></div></div>
+   ${scT?`<p class="note" style="margin:0">${scT.charAt(0).toUpperCase()+scT.slice(1)}</p>`:''}
+   <p class="msg" style="margin:0"><b>Per il guadagno mancano i costi d'acquisto di ${manca.length} prodotti su ${ids.length}</b> (${nomi}).${come}</p>`;
+  const xs=vs.map(r=>{const l=link(r.voce),cv=l?costoVoce(l):P[r.nuovo?.p]&&r.nuovo.q>0?costoVoce({righe:[{p:r.nuovo.p,q:r.nuovo.q}]}):{c:0,manca:[],n:0},c=cv.c*r.qta;return{r,c,g:netto(r.e,iv(r))-c,manca:cv.manca.length,niente:!cv.n}}).sort((a,b)=>b.g-a.g);
+  return `<h3>Guadagno della serata</h3>
+   <div class="conti"><div><span>Incasso</span><b>${eur(inc)}</b></div><div><span>Senza IVA</span><b>${eur(nt)}</b></div><div><span>Costo della merce</span><b>${eur(cm)}</b></div><div class="tot"><span>Guadagno</span><b>${eur(nt-cm)}</b></div></div>
+   <p class="note" style="margin:0">Food cost <b class="fc${fcCl(nt>0?cm/nt:0)}">${pct(nt>0?cm/nt:0)}</b>${scT?' · '+scT:''}</p>
+   ${manca.length?`<p class="msg" style="margin:0"><b>Mancano i costi d'acquisto di ${quanti(manca.length,'prodotto','prodotti')}</b> (${nomi}): il guadagno vero è un po' più basso.${come}</p>`:''}
+   <details style="margin:0"><summary>Voce per voce (${xs.length})</summary><div class="righe">${xs.map(x=>`<div class="uscita"><span>${esc(x.r.voce)} ×${fmt(x.r.qta)}<span class="note">incasso ${eur(x.r.e)} · senza IVA ${eur(netto(x.r.e,iv(x.r)))} · costo ${eur(x.c)}${x.manca?' · costo incompleto':x.niente?' · non scarica niente':''}</span></span><b class="${x.g<0?'out':'in'}">${eur(x.g)}</b></div>`).join('')}</div></details>`;
+}
+// in cima alle voci: food cost medio e prodotti ancora senza costo, con l'elenco dei costi d'acquisto
+function riepilogoCosti(ls,pm){
+  const usati=[...new Set(ls.flatMap(l=>l.ignora?[]:(l.righe||[]).map(x=>x.p)))].filter(p=>P[p]),senza=usati.filter(p=>costo(p)==null).length;
+  const fcs=ls.map(l=>{const{c,manca,n}=costoVoce(l),pz=prezzoVoce(l,pm);return n&&pz&&!manca.length?c/netto(pz,ivaV(l)):null}).filter(x=>x!=null);
+  const media=fcs.length?fcs.reduce((a,x)=>a+x,0)/fcs.length:null;
+  return `<div class="fcTesta"><p>${media!=null?`Food cost medio <b class="fc${fcCl(media)}">${pct(media)}</b> su ${quanti(fcs.length,'voce','voci')}`:'Il food cost compare quando una voce ha il prezzo e tutti i suoi prodotti hanno il costo'}<span class="note">${senza?`${quanti(senza,'prodotto','prodotti')} su ${usati.length} senza costo d'acquisto`:'Tutti i prodotti delle voci hanno il costo d\'acquisto'}</span></p><button type="button" class="sm gold" id="costiB">Costi d'acquisto</button></div>`;
+}
+// tutti i prodotti usati dalle voci, per categoria, con il costo da scrivere; si salvano solo quelli cambiati
+function dlgCosti(){
+  if(!C)return;
+  const ids=[...new Set(Object.values(L).flatMap(l=>l.ignora?[]:(l.righe||[]).map(x=>x.p)))].filter(p=>P[p]);
+  apri(`<h2>Costi d'acquisto</h2><p class="note" style="margin:0">Senza IVA, per unità dell'inventario. Le fatture caricate li aggiornano da sole.</p>
+   <input id="kCerca" type="search" placeholder="Cerca un prodotto">
+   <div class="costi">${perCategoria(ids).map(([c,ps])=>`<p class="note gruppoU"><b>${esc(c)}</b></p>${ps.map(p=>`<label class="kRiga" data-n="${esc(norm(P[p].nome))}"><span>${esc(P[p].nome)}<span class="note">€ ${esc(aUn(P[p]))}${C[p]?.rif?' · '+esc(C[p].rif):''}</span></span><input data-k="${esc(p)}" type="number" step="any" min="0" inputmode="decimal" value="${costo(p)!=null?esc(costo(p)):''}" placeholder="—" aria-label="Costo di ${esc(P[p].nome)}"></label>`).join('')}`).join('')}</div>`,
+  async()=>{
+    const xs=[];for(const i of dlgF.querySelectorAll('.costi input[data-k]')){const p=i.dataset.k,v=i.value.trim();if(v==='')continue;const k=Math.round(+v*1e4)/1e4;if(k>=0&&k!==costo(p))xs.push({p,costo:k,rif:'Scritto a mano il '+dataF(oggi()),t:Date.now()})}
+    if(xs.length)await scriviCosti(xs);renderAll();
+  },'Salva i costi');
+  $('#kCerca').oninput=e=>{const q=norm(e.target.value);for(const r of dlgF.querySelectorAll('.kRiga'))r.hidden=!!q&&!r.dataset.n.includes(q);
+    for(const g of dlgF.querySelectorAll('.costi .gruppoU')){let n=g.nextElementSibling,vis=false;while(n&&n.classList.contains('kRiga')){if(!n.hidden)vis=true;n=n.nextElementSibling}g.hidden=!vis}};
+}
+// nella scheda della voce: prezzo in carta e IVA (solo il titolare)
+const campiPrezzo=l=>{const iv=ivaV(l);return `<div class="grid2" style="margin:0;gap:12px"><label>Prezzo in carta (€, IVA compresa)<input id="lP" type="number" step="any" min="0" inputmode="decimal" value="${+l.prezzo>0?esc(l.prezzo):''}" placeholder="Es. 10"></label><label>IVA<select id="lIva">${[...new Set([10,22,iv])].map(v=>`<option value="${v}"${v===iv?' selected':''}>${v}%</option>`).join('')}</select></label></div>`};
+// prezzo e IVA della voce: li cambia solo il titolare; quando salva qualcun altro restano come erano
+function prezzoIva(d,l){
+  if(C&&$('#lP')){const pz=Math.round((+$('#lP').value||0)*100)/100,iv=+$('#lIva').value||10;if(pz>0)d.prezzo=pz;if(iv!==10)d.iva=iv}
+  else{if(l.prezzo!=null)d.prezzo=l.prezzo;if(l.iva!=null)d.iva=l.iva}
+}
+// il riquadro della voce: costo di ogni prodotto e, con il prezzo in carta, guadagno a pezzo e food cost; si aggiorna mentre si scrive
+function fcLink(){
+  if(!C||!$('#lFc'))return;
+  let c=0,manca=0;const ign=$('#lI').checked;
+  for(const s of dlgF.querySelectorAll('#lR select')){const i=s.dataset.i,p=P[s.value],q=p?daCampo(p,+dlgF.querySelector(`[data-q="${i}"]`).value||0):0,k=p?costo(p.id):null,el=dlgF.querySelector(`[data-c="${i}"]`);
+    if(el)el.textContent=!p||!q?'':k==null?'senza costo':eur(q*k);if(p&&q&&!ign){if(k==null)manca++;else c+=q*k}}
+  const pz=+$('#lP').value||0,n=netto(pz,+$('#lIva').value||10);
+  $('#lFc').innerHTML=manca?`Manca il costo d'acquisto di ${quanti(manca,'prodotto','prodotti')}: lo scriva in «Costi d'acquisto» per vedere il food cost.`:pz>0?`Costo <b>${eur(c)}</b> · guadagno <b>${eur(n-c)}</b> a pezzo · food cost <b class="fc${fcCl(c/n)}">${pct(c/n)}</b>`:`Costo <b>${eur(c)}</b> a pezzo. Scriva il prezzo in carta per vedere il guadagno.`;
+}
+
 /* ---------- oggi: la giornata sulla meridiana, gli avvisi, cosa finisce prima, i coperti ---------- */
 // l'arco va dalle 7 a mezzanotte, come l'ombra su una meridiana; le tre tappe stanno all'ora in cui di solito si fanno
 const MER={x:180,y:150,r:128,da:7,a:24},TAPPE=[['merce',9.5,'Merce'],['bar',16,'Bar'],['report',21.5,'Report']];
@@ -574,7 +708,7 @@ function renderOggi(){
   if(!ps.length){if(pronto)h+='<a class="avviso oro" href="#magazzino"><b>L\'inventario è vuoto</b><span>Aggiunga i prodotti oppure carichi una fattura</span></a>'}
   else if(bassi.length)h+=`<a class="avviso warn" href="#ordine"><b>${quanti(bassi.length,'prodotto da riordinare','prodotti da riordinare')}</b><span>${esc(bassi.slice(0,3).map(p=>p.nome).join(', '))}${bassi.length>3?' e altri':''}</span></a>`;
   else h+='<div class="avviso oro"><b>Scorte a posto</b><span>Nessun prodotto sotto la scorta minima</span></div>';
-  h+=ult?`<a class="avviso" href="#report"><b>${ult.coperti!=null?quanti(+ult.coperti,'coperto','coperti'):'Report scaricato'}</b><span>${ult.data===oggi()?'Oggi':esc(giorno(ult.data))} · ${quanti(Object.keys(ult.scarichi||{}).length,'prodotto scaricato','prodotti scaricati')}</span></a>`
+  h+=ult?`<a class="avviso" href="#report"><b>${ult.coperti!=null?quanti(+ult.coperti,'coperto','coperti'):'Report scaricato'}${conGuadagno(ult)}</b><span>${ult.data===oggi()?'Oggi':esc(giorno(ult.data))} · ${quanti(Object.keys(ult.scarichi||{}).length,'prodotto scaricato','prodotti scaricati')}</span></a>`
        :'<div class="avviso"><b>Nessun report ancora</b><span>A fine serata carichi il report delle vendite</span></div>';
   $('#avvisi').innerHTML=h;
   renderFinisce();renderCoperti();
@@ -703,6 +837,7 @@ function pannello(p){
   dlgF.innerHTML=`<span class="ico lg">${icona(p,160)}</span><p class="note" style="margin:0">${esc(cat(p))}</p><h2>${esc(p.nome)}</h2>
    <p class="grande${basso(p)?' low':''}"><b>${fmtP(p,p.giacenza)}</b>${esc(p.unita)}</p>
    <p class="note" style="margin:0">${cucina(p)?'Cucina':`Magazzino ${fmtP(p,dep(p))} · bar ${fmtP(p,srv(p))}`} · scorta minima ${fmt(p.scortaMin)}</p>
+   ${rigaCosto(p)}
    ${a?`<div class="grafico anda"><p class="lettura" id="andL"></p>${svgAndamento(p,a)}${tabAndamento(p,a)}</div>`:''}
    <div class="azioni2"><button type="button" class="gold" data-a="carica">Ricarica</button>${cucina(p)?'':`<button type="button" data-a="preleva"${dep(p)>0?'':' disabled'}>Porta al bar</button>`}<button type="button" data-a="conta">Conta</button><button type="button" data-a="togli"${(+p.giacenza||0)>0?'':' disabled'}>Togli</button><button type="button" data-a="mod">Modifica</button></div>
    <button type="button" class="ghost" data-a="chiudi">Chiudi</button>`;
@@ -728,6 +863,7 @@ function dlgProdotto(p){
    <label>Unità di misura<select id="pU">${[...new Set([...unitaOpz,p.unita])].map(u=>`<option ${u===p.unita?'selected':''}>${esc(u)}</option>`).join('')}</select></label>
    <label>Scorta minima<input id="pS" type="number" step="any" min="0" value="${esc(p.scortaMin)}"></label></div>
    <label id="pClL"${p.unita==='bottiglie'?'':' hidden'}>Centilitri in una bottiglia<input id="pCl" type="number" step="any" min="0" inputmode="decimal" value="${+p.cl>0?esc(p.cl):''}" placeholder="Facoltativo: per i liquori, es. 70"></label>
+   ${C?campoCosto(p):''}
    <label>Reparto<select id="pR"><option value="">Bar</option><option value="cucina"${cucina(p)?' selected':''}>Cucina (non passa dal bar)</option></select></label>
    ${n?'<label>Quantità iniziale in magazzino<input id="pG" type="number" step="any" min="0" value="0"></label>':''}
    ${n?'':'<button type="button" class="sm ghost" id="pDel" style="justify-self:center;color:var(--red)">Elimina prodotto</button>'}`,
@@ -738,10 +874,11 @@ function dlgProdotto(p){
     if(!n&&+p.cl>0&&cl>0&&cl!==+p.cl)for(const l of Object.values(L))if((l.righe||[]).some(x=>x.p===p.id)){const x2={...l,righe:l.righe.map(x=>x.p===p.id?{...x,q:Math.round(x.q*p.cl/cl*1e5)/1e5}:x)};await db.doc('collegamenti/'+l.id).set(x2);L[l.k]=x2}const fo=$('#pF').value.trim();if(fo)d.fornitore=fo;else delete d.fornitore;if($('#pR').value==='cucina'){d.reparto='cucina';d.dep=Math.max(0,r3(+d.giacenza||0))}else delete d.reparto;
     if(n){d.id=slug(d.nome);d.giacenza=0;d.dep=0;d.creato=Date.now()}
     if(n)await db.doc('prodotti/'+d.id).set(d);else await db.doc('prodotti/'+d.id).update({nome:d.nome,categoria:d.categoria,unita:d.unita,scortaMin:d.scortaMin,fornitore:d.fornitore||fb.deleteField(),reparto:d.reparto||fb.deleteField(),cl:d.cl||fb.deleteField(),...(d.reparto?{dep:d.dep}:{})});P[d.id]=d;
+    if(C&&$('#pK'))await salvaCosto(d.id,$('#pK').value);
     if(n&&+$('#pG').value)await muovi([{p:d.id,q:+$('#pG').value,d:+$('#pG').value,tipo:'carico'}],'giacenza iniziale');
     renderAll();
   });
-  $('#pU').onchange=()=>{$('#pClL').hidden=$('#pU').value!=='bottiglie'};
+  $('#pU').onchange=()=>{$('#pClL').hidden=$('#pU').value!=='bottiglie';const u=$('#pKu');if(u)u.textContent=aUn({unita:$('#pU').value})};
   const del=$('#pDel');if(del)del.onclick=async()=>{if(del.dataset.sure){await db.doc('prodotti/'+p.id).delete();delete P[p.id];dlg.close();renderAll()}else{del.dataset.sure=1;del.textContent='Tocchi di nuovo per eliminare'}};
 }
 // Ricarica: quanti pezzi o bottiglie entrano, con i tasti rapidi; «Fino al pieno» porta al doppio della scorta minima
@@ -885,6 +1022,8 @@ $('#ordL').addEventListener('click',async e=>{
 });
 
 /* ---------- movimenti ---------- */
+// una scrittura singola: vale subito su questo dispositivo e parte appena c'è rete
+const scriviDoc=(p,v)=>db.doc(p).set(v).then(()=>true,()=>false);
 async function muovi(righe,fonte,rif='',extra){
   righe=righe.map(r=>({...r,d:r3(r.d||0)})).filter(r=>P[r.p]&&(r.q||r.d));
   if(!righe.length)return;
@@ -970,11 +1109,13 @@ function fatturaXML(t){
   const tag=(el,n)=>el.getElementsByTagNameNS('*',n)[0]?.textContent?.trim()||'';
   const ced=x.getElementsByTagNameNS('*','CedentePrestatore')[0];
   const forn=ced?(tag(ced,'Denominazione')||(tag(ced,'Nome')+' '+tag(ced,'Cognome')).trim()):'';
-  const righe=[...x.getElementsByTagNameNS('*','DettaglioLinee')].map(l=>({descr:tag(l,'Descrizione'),qta:+tag(l,'Quantita')||1,um:tag(l,'UnitaMisura'),prezzo:+tag(l,'PrezzoUnitario')||0})).filter(r=>r.descr&&r.prezzo>=0);
+  const righe=[...x.getElementsByTagNameNS('*','DettaglioLinee')].map(l=>({descr:tag(l,'Descrizione'),qta:+tag(l,'Quantita')||1,um:tag(l,'UnitaMisura'),prezzo:tag(l,'PrezzoTotale')!==''?(+tag(l,'PrezzoTotale')||0)/(+tag(l,'Quantita')||1):+tag(l,'PrezzoUnitario')||0})).filter(r=>r.descr&&r.prezzo>=0);
   return{fornitore:forn,numero:tag(x,'Numero'),data:tag(x,'Data'),righe};
 }
 // Fattura PDF con testo (non elettronica): una riga è valida se contiene tre numeri con quantità × prezzo = importo.
 const numIt=t=>{t=String(t).replace(/[€\s]/g,'');if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)||/^-?\d+,\d+$/.test(t))return +t.replace(/\./g,'').replace(',','.');if(/^-?\d+(\.\d+)?$/.test(t))return +t;return null};
+// importi di iPratico: «€ 16.00», anche con le migliaia («€ 1,234.50»)
+const numIP=t=>{t=String(t).replace(/[€\s]/g,'');return /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)?+t.replace(/,/g,''):numIt(t)};
 const UM=/^(pz|pezzi|nr|n|ct|cartoni?|conf|cf|kg|lt|l|bt|bott|fs|fusti?|cs|casse?)\.?$/i;
 function fatturaPDF(c){
   if(!c.items?.length)return null;
@@ -1027,8 +1168,8 @@ prepDrop($('#dropF'),$('#fileF'),async file=>{
     const c=await leggi(file);let f=c.testo?fatturaXML(c.testo):null;
     if(!f)f=fatturaPDF(c);
     if(!f){
-      const v=await chiedi(`Sei l'assistente di magazzino di un ristorante italiano. Dal documento allegato (fattura o bolla di consegna) estrai le righe di merce. Prodotti già in magazzino (id | nome | unità):\n${elencoProd()||'(nessuno)'}\n\nRispondi solo con JSON: {"fornitore":string,"numero":string,"data":"AAAA-MM-GG","righe":[{"descr":string,"qta":number,"um":string,"prodotto":id del prodotto in magazzino corrispondente oppure "","pezzi":numero di unità di magazzino contenute in una unità della riga (es. cartone da 12 bottiglie = 12, altrimenti 1)}]}. Escludi spese di trasporto, cauzioni e sconti.${c.testo?'\n\nDOCUMENTO:\n'+c.testo.slice(0,60000):''}`,c.immagini);
-      f={fornitore:v.fornitore||'',numero:v.numero||'',data:v.data||'',righe:(v.righe||[]).map(r=>({descr:String(r.descr||''),qta:+r.qta||0,um:String(r.um||''),ai:{p:P[r.prodotto]?r.prodotto:'',f:+r.pezzi||1}}))};
+      const v=await chiedi(`Sei l'assistente di magazzino di un ristorante italiano. Dal documento allegato (fattura o bolla di consegna) estrai le righe di merce. Prodotti già in magazzino (id | nome | unità):\n${elencoProd()||'(nessuno)'}\n\nRispondi solo con JSON: {"fornitore":string,"numero":string,"data":"AAAA-MM-GG","righe":[{"descr":string,"qta":number,"um":string,"prodotto":id del prodotto in magazzino corrispondente oppure "","pezzi":numero di unità di magazzino contenute in una unità della riga (es. cartone da 12 bottiglie = 12, altrimenti 1),"prezzo":prezzo di una unità della riga senza IVA, già scontato (0 se non c'è)}]}. Escludi spese di trasporto, cauzioni e sconti.${c.testo?'\n\nDOCUMENTO:\n'+c.testo.slice(0,60000):''}`,c.immagini);
+      f={fornitore:v.fornitore||'',numero:v.numero||'',data:v.data||'',righe:(v.righe||[]).map(r=>({descr:String(r.descr||''),qta:+r.qta||0,um:String(r.um||''),ai:{p:P[r.prodotto]?r.prodotto:'',f:+r.pezzi||1},prezzo:+r.prezzo>0?+r.prezzo:0}))};
     }
     // «ok» = abbinamento già confermato in una fattura precedente: la riga si mostra chiusa
     for(const r of f.righe){const a=A[norm(r.descr)],g=a||r.ai||indovina(r.descr);r.p=g.p;r.f=g.f||1;r.ok=!!a&&(!a.p||!!P[a.p])}
@@ -1040,10 +1181,12 @@ prepDrop($('#dropF'),$('#fileF'),async file=>{
 });
 function rigaF(r,i){
   const pr=P[r.p],car=pr?`+${fmt(r.qta*r.f)} ${esc(pr.unita)}`:'';
-  if(r.ok&&!r.edit)return `<div class="rf" data-i="${i}"><div><b>${esc(r.descr)}</b><span class="note">${pr?`${esc(pr.nome)} · <span class="in">${car}</span>`:'Non caricata'}</span></div><button type="button" class="sm ghost" data-a="cambia">Cambia</button></div>`;
+  // il titolare vede quanto costa ogni unità dell'inventario secondo la fattura
+  const pu=C&&pr&&r.prezzo>0&&r.f>0?eur(r.prezzo/r.f)+' '+aUn(pr):'';
+  if(r.ok&&!r.edit)return `<div class="rf" data-i="${i}"><div><b>${esc(r.descr)}</b><span class="note">${pr?`${esc(pr.nome)} · <span class="in">${car}</span>${pu?' · '+esc(pu):''}`:'Non caricata'}</span></div><button type="button" class="sm ghost" data-a="cambia">Cambia</button></div>`;
   return `<div class="rf chk" data-i="${i}"><div><b>${esc(r.descr)}</b><span class="note">${fmt(r.qta)} ${esc(r.um)}${pr?'':' · da abbinare'}</span></div>
    <select data-k="p" aria-label="Prodotto per ${esc(r.descr)}"><option value="">Non caricare</option><option value="+">+ Nuovo prodotto</option>${opzProdotti(r.p)}</select>
-   <div class="row" style="justify-content:space-between"><label class="pz">Pezzi per unità<input data-k="f" type="number" step="any" min="0" value="${esc(r.f)}"></label><b class="in">${car}</b></div></div>`;
+   <div class="row" style="justify-content:space-between"><label class="pz">Pezzi per unità<input data-k="f" type="number" step="any" min="0" value="${esc(r.f)}"></label><span class="carF"><b class="in">${car}</b>${pu?`<span class="note">${esc(pu)}</span>`:''}</span></div></div>`;
 }
 function renderFattura(){
   const f=F;if(!f){$('#outF').innerHTML='';return}
@@ -1073,6 +1216,7 @@ $('#outF').addEventListener('click',async e=>{
       const rif=[F.fornitore,F.numero&&'fatt. '+F.numero].filter(Boolean).join(' · ');
       await muovi(F.righe.filter(r=>P[r.p]).map(r=>({p:r.p,q:r.qta*r.f,d:r.qta*r.f,tipo:'carico',forn:String(F.fornitore||'').trim()})),'fattura',rif);
       for(const r of F.righe){const k=norm(r.descr),v={k,p:P[r.p]?r.p:'',f:r.f,descr:r.descr},a=A[k];if(k&&(!a||a.p!==v.p||a.f!==v.f)){await db.doc('alias/'+slug(k).slice(0,60)).set(v).catch(()=>{});A[k]=v}}
+      await costiFattura(F);
       const n=F.righe.filter(r=>P[r.p]).length;F=null;$('#outF').innerHTML=`<p class="msg">${fatto(`Fattura caricata: ${quanti(n,'prodotto aggiornato','prodotti aggiornati')}, merce messa in magazzino.`)}</p>`;
     }catch(err){t.disabled=false;t.textContent='Carica in magazzino';alert0(err)}
   }
@@ -1084,8 +1228,8 @@ function righeTabella(t){
   const rows=t.split(/\r?\n/).map(l=>l.split(/[;\t]|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c=>c.replace(/^"|"$/g,'').trim())).filter(r=>r.some(Boolean));
   const h=rows.findIndex(r=>r.some(c=>/^(q(ua)?n?t|q\.?t[aà]|pezzi|venduti|n\.?\s*$)/i.test(c))&&r.some(c=>/prodott|descri|articol|nome|voce|piatto/i.test(c)));
   if(h<0)return null;
-  const H=rows[h],ci=H.findIndex(c=>/prodott|descri|articol|nome|voce|piatto/i.test(c)),qi=H.findIndex(c=>/^(q(ua)?n?t|q\.?t[aà]|pezzi|venduti|n\.?\s*$)/i.test(c));
-  const out=[];for(const r of rows.slice(h+1)){const v=+String(r[qi]||'').replace(/\./g,'').replace(',','.');if(r[ci]&&v>0&&!/^totale/i.test(r[ci]))out.push({voce:r[ci],qta:v})}
+  const H=rows[h],ci=H.findIndex(c=>/prodott|descri|articol|nome|voce|piatto/i.test(c)),qi=H.findIndex(c=>/^(q(ua)?n?t|q\.?t[aà]|pezzi|venduti|n\.?\s*$)/i.test(c)),ii=[/^importo/i,/^(totale|incasso|ricavo|valore)/i].map(re=>H.findIndex(c=>re.test(c))).find(i=>i>=0)??-1;
+  const out=[];for(const r of rows.slice(h+1)){const v=+String(r[qi]||'').replace(/\./g,'').replace(',','.');if(r[ci]&&v>0&&!/^totale/i.test(r[ci]))out.push({voce:r[ci],qta:v,e:ii>=0?numIP(r[ii]):null})}
   return out.length?out:null;
 }
 let V=null;
@@ -1102,17 +1246,22 @@ function reportIPratico(c){
   const zona=it.filter(x=>ord(x)>ord(ini)&&(!fine||ord(x)<ord(fine)));
   const hq=zona.find(x=>/^Quantit/i.test(x.s)),hi=zona.find(x=>/^Importo$/i.test(x.s));if(!hq||!hi)return null;
   const qta=zona.filter(x=>/^\d+$/.test(x.s)&&x.x>=hq.x-25&&x.x<hi.x-5).map(x=>({...x,nome:[]}));
+  // l'importo di ogni voce è sulla stessa riga della quantità, tra le colonne «Importo» e «Sconto»
+  const hs=zona.find(x=>/^(Sconto|Valore)/i.test(x.s)&&x.x>hi.x+20),imp=zona.filter(x=>x.x>hi.x+5&&x.x<(hs?hs.x-5:hi.x+110)&&numIP(x.s)!=null);
+  for(const q of qta){let d=4;for(const x of imp)if(x.p===q.p&&Math.abs(x.y-q.y)<d){d=Math.abs(x.y-q.y);q.e=numIP(x.s)}}
   // le righe del nome che distano meno di una riga e mezza formano un blocco (una cella); il blocco va alla quantità più vicina al suo centro
   const nomi=zona.filter(x=>x.x<hq.x-10&&x!==hq&&!/^Nome$/i.test(x.s)).sort((a,b)=>a.p-b.p||b.y-a.y||a.x-b.x);
   const ys=[];for(let i=1;i<nomi.length;i++){const g=nomi[i-1].y-nomi[i].y;if(nomi[i].p===nomi[i-1].p&&g>2)ys.push(g)}
   const soglia=(ys.length?Math.min(...ys):14)*1.45;const blocchi=[];
   for(const x of nomi){const b=blocchi.at(-1),u=b?.at(-1);if(u&&u.p===x.p&&u.y-x.y<soglia)b.push(x);else blocchi.push([x])}
   for(const b of blocchi){const cy=(b[0].y+b.at(-1).y)/2;let best=null,d=1e9;for(const q of qta)if(q.p===b[0].p&&Math.abs(q.y-cy)<d){d=Math.abs(q.y-cy);best=q}if(best&&d<60)best.nome.push(...b)}
-  const righe=qta.filter(q=>q.nome.length).map(q=>({voce:q.nome.sort((a,b)=>b.y-a.y||a.x-b.x).map(x=>x.s).join(' ').replace(/\s+/g,' ').trim(),qta:+q.s}));
+  const righe=qta.filter(q=>q.nome.length).map(q=>({voce:q.nome.sort((a,b)=>b.y-a.y||a.x-b.x).map(x=>x.s).join(' ').replace(/\s+/g,' ').trim(),qta:+q.s,e:q.e??null}));
   const lab=it.find(x=>/^Coperti serviti$/i.test(x.s));let coperti=null;
   if(lab){const v=it.filter(x=>x.p===lab.p&&x.x>lab.x&&Math.abs(x.y-lab.y)<8&&/^\d+$/.test(x.s));if(v.length)coperti=+v[0].s}
   const m=c.testo.match(/a:\s*(\d{1,2})\s+([a-z]{3})\w*\s+(\d{4})/i);const data=m&&MESI[m[2].toLowerCase()]?m[3]+'-'+pad(MESI[m[2].toLowerCase()])+'-'+pad(+m[1]):'';
-  return righe.length?{righe,coperti,data}:null;
+  // l'incasso vero della serata: «Totale corrispettivi», già senza gli sconti fatti sullo scontrino
+  const tc=it.find(x=>/^Totale corrispettivi$/i.test(x.s)),inc=tc?it.filter(x=>x.p===tc.p&&x.x>tc.x&&Math.abs(x.y-tc.y)<8).sort((a,b)=>a.x-b.x).map(x=>numIP(x.s)).find(v=>v!=null):null;
+  return righe.length?{righe,coperti,data,incasso:inc??null}:null;
 }
 prepDrop($('#dropR'),$('#fileR'),async files=>{
   const out=$('#outR');
@@ -1121,16 +1270,16 @@ prepDrop($('#dropR'),$('#fileR'),async files=>{
     for(const [i,file] of files.entries()){
       out.innerHTML=`<p class="msg">${corre(`Lettura del report in corso${files.length>1?` (file ${i+1} di ${files.length})`:''}…`)}</p>`;
       const c=await leggi(file);let righe=c.tabella?righeTabella(c.testo):null;
-      const ip=reportIPratico(c);if(ip){righe=ip.righe;if(ip.coperti)extra.coperti=ip.coperti;if(ip.data)$('#rData').value=ip.data}
+      const ip=reportIPratico(c);if(ip){righe=ip.righe;if(ip.coperti)extra.coperti=ip.coperti;if(ip.incasso>0)extra.incasso=Math.max(extra.incasso||0,ip.incasso);if(ip.data)$('#rData').value=ip.data}
       if(!righe){
-        const v=await chiedi(`Questo è il report di fine giornata del registratore di cassa iPratico di un ristorante (può essere una foto di una sola parte del report). Nella tabella dei prodotti ogni riga ha: nome del prodotto, quantità venduta, importo in euro, sconto in euro. Estrai ogni prodotto con la quantità venduta (il numero di pezzi della seconda colonna, non gli importi in euro); il numero può essere stampato un po' più in basso del nome, abbinalo alla riga giusta. Scrivi il nome esattamente come stampato. La riga "COPERTO *" indica il numero di coperti: mettila come voce "Coperto". Ignora le righe tagliate a metà dal bordo della foto, le sezioni REPORT VARIANTI e ADDEBITI, i totali, i reparti e i metodi di pagamento.\nRispondi solo con JSON: {"data":"AAAA-MM-GG" o "","coperti":numero di coperti o null,"righe":[{"voce":string,"qta":number}]}${c.testo?'\n\nREPORT:\n'+c.testo.slice(0,60000):''}`,c.immagini);
-        righe=(v.righe||[]).map(r=>({voce:String(r.voce||'').trim(),qta:+r.qta||0})).filter(r=>r.voce&&r.qta>0);
+        const v=await chiedi(`Questo è il report di fine giornata del registratore di cassa iPratico di un ristorante (può essere una foto di una sola parte del report). Nella tabella dei prodotti ogni riga ha: nome del prodotto, quantità venduta, importo in euro, sconto in euro. Estrai ogni prodotto con la quantità venduta (il numero di pezzi della seconda colonna) e il suo importo in euro (la terza colonna, «Importo»); i numeri possono essere stampati un po' più in basso del nome, abbinali alla riga giusta. Scrivi il nome esattamente come stampato. La riga "COPERTO *" indica il numero di coperti: mettila come voce "Coperto". Ignora le righe tagliate a metà dal bordo della foto, le sezioni REPORT VARIANTI e ADDEBITI, i totali, i reparti e i metodi di pagamento.\nRispondi solo con JSON: {"data":"AAAA-MM-GG" o "","coperti":numero di coperti o null,"totale":il «Totale corrispettivi» in euro o null,"righe":[{"voce":string,"qta":number,"importo":number o null}]}${c.testo?'\n\nREPORT:\n'+c.testo.slice(0,60000):''}`,c.immagini);
+        righe=(v.righe||[]).map(r=>({voce:String(r.voce||'').trim(),qta:+r.qta||0,e:r.importo==null||r.importo===''||isNaN(+r.importo)?null:+r.importo})).filter(r=>r.voce&&r.qta>0);
         if(/^\d{4}-\d\d-\d\d$/.test(v.data||''))$('#rData').value=v.data;
-        if(+v.coperti)extra.coperti=Math.max(extra.coperti||0,+v.coperti);
+        if(+v.coperti)extra.coperti=Math.max(extra.coperti||0,+v.coperti);if(+v.totale>0)extra.incasso=Math.max(extra.incasso||0,+v.totale);
       }
       for(const r of righe)if(/^copert/.test(norm(r.voce)))r.voce='Coperto';
       // nello stesso file si sommano le righe ripetute; tra foto diverse dello stesso report si tiene il valore più alto, così una riga fotografata due volte non conta doppio
-      const m={};for(const r of righe){const k=norm(r.voce);m[k]=m[k]||{voce:r.voce,qta:0};m[k].qta+=r.qta}
+      const m={};for(const r of righe){const k=norm(r.voce);m[k]=m[k]||{voce:r.voce,qta:0,e:null};m[k].qta+=r.qta;if(r.e!=null)m[k].e=r3((m[k].e||0)+r.e)}
       for(const k in m){if(!tutte[k]||tutte[k].qta<m[k].qta)tutte[k]=m[k]}
     }
     const righe=Object.values(tutte);
@@ -1176,6 +1325,7 @@ function disegnaReport(){
    <h3>Cosa esce dall'inventario</h3>
    ${ids.length?`<div class="righe">${perCategoria(ids).map(([c,ps])=>`<p class="note gruppoU"><b>${esc(c)}</b></p>${ps.map(p=>`<div class="uscita"><span>${esc(P[p].nome)}<span class="note">${esc(da[p].join(', '))}${dalDep(p)>0&&!cucina(P[p])?' · '+fmt(dalDep(p))+' dal magazzino':''}</span></span><b class="out">−${fmtP(P[p],tot[p])} ${esc(P[p].unita)}</b></div>`).join('')}`).join('')}</div>`:'<p class="note" style="margin:0">Niente: nessuna voce è collegata a un prodotto.</p>'}
    ${ign.length?`<details style="margin:0"><summary>${quanti(ign.length,'voce non scarica niente','voci non scaricano niente')}</summary>${[...new Set(ign.map(r=>sezione(link(r.voce))))].sort(ordSez).map(g=>{const rs=ign.filter(r=>sezione(link(r.voce))===g);return `<p class="note" style="margin:6px 0 0"><b>${esc(g)}</b> (${fmt(rs.reduce((a,r)=>a+r.qta,0))}): ${esc(rs.map(r=>r.voce+' ×'+fmt(r.qta)).join(', '))}</p>`}).join('')}</details>`:''}
+   ${C?sezGuadagno(tot):''}
    <div class="row"><button type="button" class="ghost" id="rAnn">Annulla</button><button class="pri" id="rOk"${V.salvando||!(ids.length||scelte)?' disabled':''}>${V.salvando?'Salvataggio…':ids.length?'Scarica dall\'inventario':'Salva le scelte'}</button></div></div>`;
 }
 $('#rData').addEventListener('change',renderReport);
@@ -1206,13 +1356,14 @@ $('#outR').addEventListener('click',async e=>{
       if(n){
         await muovi(Object.entries(tot).map(([p,q])=>({p,q:-q,d:-Math.min(dep(P[p]),Math.max(0,q-Math.max(0,srv(P[p])))),tipo:'scarico'})),'report iPratico',giorno(g));
         await db.doc('report/'+g).set({data:g,file:V.nome,voci:V.righe.length,coperti:V.coperti??null,scarichi:Object.fromEntries(Object.entries(tot).map(([p,q])=>[p,r3(q)])),t:Date.now()});
+        await scriviIncasso(g);
       }
       V=null;$('#outR').innerHTML=`<p class="msg">${fatto(n?'Report scaricato: l\'inventario è aggiornato.':'Scelte salvate: le userò dal prossimo report.')}</p>`;renderAll();
     }catch(err){if(V)V.salvando=false;alert0(err);renderReport()}
   }
 });
 function renderUltimi(){
-  $('#ultimiR').innerHTML=R.length?R.slice(0,7).map(r=>`<div class="uscita"><span>${esc(giorno(r.data))}</span><span class="tag">${r.coperti!=null?quanti(+r.coperti,'coperto','coperti')+' · ':''}${quanti(Object.keys(r.scarichi||{}).length,'prodotto','prodotti')}</span></div>`).join(''):'Nessun report ancora.';
+  $('#ultimiR').innerHTML=R.length?R.slice(0,7).map(r=>`<div class="uscita"><span>${esc(giorno(r.data))}</span><span class="tag">${r.coperti!=null?quanti(+r.coperti,'coperto','coperti')+' · ':''}${quanti(Object.keys(r.scarichi||{}).length,'prodotto','prodotti')}${conGuadagno(r)}</span></div>`).join(''):'Nessun report ancora.';
 }
 
 /* ---------- collegamenti iPratico ---------- */
@@ -1224,35 +1375,41 @@ const sezProdotto=p=>{const n={};for(const l of Object.values(L))if(l.categoria&
 const sezione=l=>l?.categoria||P[(l?.righe||[]).find(x=>P[x.p])?.p]?.categoria||ALTRE;
 const ordSez=(a,b)=>{const i=s=>{const k=SEZIONI.indexOf(s);return k>=0?k:s===ALTRE?1e6:1e3};return i(a)-i(b)||a.localeCompare(b)};
 function renderLink(){
-  const ls=Object.values(L).sort((a,b)=>a.voce.localeCompare(b.voce)),gs=[...new Set(ls.map(sezione))].sort(ordSez);
-  const riga=l=>`<tr><td><b>${esc(l.voce)}</b></td><td>${l.ignora?'<span class="tag">Non scarica niente</span>':(l.righe||[]).map(x=>`${esc(dose(P[x.p],x.q))} di ${esc(P[x.p]?.nome||'prodotto eliminato')}`).join('<br>')}</td><td class="n"><button class="sm" data-id="${esc(l.id)}">Modifica</button></td></tr>`;
-  $('#tabL').innerHTML=ls.length?gs.map(g=>`<div class="day" data-sez="${esc(g)}"><h3>${esc(g)}</h3><div class="scroll"><table class="stack"><thead><tr><th>Voce iPratico</th><th>Scarica</th><th></th></tr></thead><tbody>${ls.filter(l=>sezione(l)===g).map(riga).join('')}</tbody></table></div></div>`).join('')
-    :'<p class="note">Nessun collegamento: si creano anche con il primo report della sera.</p>';
+  const ls=Object.values(L).sort((a,b)=>a.voce.localeCompare(b.voce)),gs=[...new Set(ls.map(sezione))].sort(ordSez),pm=C?prezziReport():null;
+  // colonna «Food cost» (solo il titolare): costo di un pezzo e percentuale sul prezzo senza IVA
+  const fc=l=>{const{c,manca,n}=costoVoce(l);if(!n)return '<span class="note">—</span>';if(manca.length)return `<span class="note">${manca.length===1?'Manca 1 costo':'Mancano '+manca.length+' costi'}</span>`;const pz=prezzoVoce(l,pm),nt=pz?netto(pz,ivaV(l)):0;return eur(c)+(nt?` · <b class="fc${fcCl(c/nt)}">${pct(c/nt)}</b>`:'')};
+  const riga=l=>`<tr><td><b>${esc(l.voce)}</b>${C&&+l.prezzo>0?`<span class="note">${eur(l.prezzo)} in carta</span>`:''}</td><td>${l.ignora?'<span class="tag">Non scarica niente</span>':(l.righe||[]).map(x=>`${esc(dose(P[x.p],x.q))} di ${esc(P[x.p]?.nome||'prodotto eliminato')}`).join('<br>')}</td>${C?`<td class="n">${fc(l)}</td>`:''}<td class="n"><button class="sm" data-id="${esc(l.id)}">Modifica</button></td></tr>`;
+  $('#tabL').innerHTML=(C?riepilogoCosti(ls,pm):'')+(ls.length?gs.map(g=>`<div class="day" data-sez="${esc(g)}"><h3>${esc(g)}</h3><div class="scroll"><table class="stack"><thead><tr><th>Voce iPratico</th><th>Scarica</th>${C?'<th>Food cost</th>':''}<th></th></tr></thead><tbody>${ls.filter(l=>sezione(l)===g).map(riga).join('')}</tbody></table></div></div>`).join('')
+    :'<p class="note">Nessun collegamento: si creano anche con il primo report della sera.</p>');
 }
 function dlgLink(l){
   const n=!l;l=l?{...l,righe:[...(l.righe||[])]}:{voce:'',righe:[{p:prodotti()[0]?.id||'',q:1}],ignora:false};
   if(!l.righe.length)l.righe.push({p:'',q:1});
-  const riga=(x,i)=>`<div class="row" style="margin-bottom:8px"><select data-i="${i}" style="flex:2 1 200px">${opzProdotti(x.p,'<option value="">—</option>')}</select><input data-q="${i}" type="number" step="any" min="0" value="${esc(aCampo(P[x.p],x.q))}" style="flex:1 1 90px" aria-label="Quantità per vendita"><span class="note" data-u="${i}" style="flex:none;min-width:6ch;text-align:start">${esc(unCampo(P[x.p]))}</span></div>`;
+  const riga=(x,i)=>`<div class="row" style="margin-bottom:8px"><select data-i="${i}" style="flex:2 1 200px">${opzProdotti(x.p,'<option value="">—</option>')}</select><input data-q="${i}" type="number" step="any" min="0" value="${esc(aCampo(P[x.p],x.q))}" style="flex:1 1 90px" aria-label="Quantità per vendita"><span class="note" data-u="${i}" style="flex:none;min-width:6ch;text-align:start">${esc(unCampo(P[x.p]))}</span>${C?`<span class="note" data-c="${i}" style="flex:none;min-width:8ch;text-align:end"></span>`:''}</div>`;
   apri(`<h2>${n?'Nuovo collegamento':'Modifica collegamento'}</h2>
    <label>Nome della voce su iPratico<input id="lV" required value="${esc(l.voce)}" placeholder="Es. Caffè"></label>
    <label>Sezione del menù<input id="lC" list="sezL" value="${esc(l.categoria||'')}" placeholder="Es. Pizze"><datalist id="sezL">${[...new Set([...SEZIONI,...Object.values(L).map(x=>x.categoria).filter(Boolean)])].map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
+   ${C?campiPrezzo(l):''}
    <label style="display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink)"><input type="checkbox" id="lI" ${l.ignora?'checked':''} style="width:22px;min-height:22px"> Non scarica niente</label>
    <div id="lR">${l.righe.map(riga).join('')}</div>
    <p class="note" style="margin:0">Quanto scarica ogni pezzo venduto (es. 0,007 kg di caffè per un espresso; i liquori in centilitri, es. 4 cl di gin).</p>
+   ${C?'<p class="fcBox" id="lFc" aria-live="polite"></p>':''}
    <button type="button" class="sm" id="lAdd" style="justify-self:center">Aggiungi un altro prodotto</button>
    ${n?'':'<button type="button" class="sm ghost" id="lDel" style="justify-self:center;color:var(--red)">Elimina collegamento</button>'}`,
   async()=>{
     const righe=[...dlgF.querySelectorAll('#lR select')].map(s=>({p:s.value,q:daCampo(P[s.value],+dlgF.querySelector(`[data-q="${s.dataset.i}"]`).value||0)})).filter(x=>x.p&&x.q);
-    const voce=$('#lV').value.trim(),k=norm(voce),id=l.id||slug(k),d={id,k,voce,ignora:$('#lI').checked,righe},sez=$('#lC').value.trim();if(sez)d.categoria=sez;
+    const voce=$('#lV').value.trim(),k=norm(voce),id=l.id||slug(k),d={id,k,voce,ignora:$('#lI').checked,righe},sez=$('#lC').value.trim();if(sez)d.categoria=sez;prezzoIva(d,l);
     if(l.id&&l.k!==k){await db.doc('collegamenti/'+l.id).delete();delete L[l.k]}
     await db.doc('collegamenti/'+id).set(d);L[k]=d;renderAll();
   });
-  $('#lR').onchange=e=>{const s=e.target.closest('select');if(s){const u=dlgF.querySelector(`[data-u="${s.dataset.i}"]`);if(u)u.textContent=unCampo(P[s.value])}};
-  $('#lAdd').onclick=()=>{const i=dlgF.querySelectorAll('#lR select').length;$('#lR').insertAdjacentHTML('beforeend',riga({p:'',q:1},i))};
+  $('#lR').onchange=e=>{const s=e.target.closest('select');if(s){const u=dlgF.querySelector(`[data-u="${s.dataset.i}"]`);if(u)u.textContent=unCampo(P[s.value])}fcLink()};
+  $('#lAdd').onclick=()=>{const i=dlgF.querySelectorAll('#lR select').length;$('#lR').insertAdjacentHTML('beforeend',riga({p:'',q:1},i));fcLink()};
+  if(C&&$('#lFc')){$('#lR').oninput=fcLink;$('#lP').oninput=fcLink;$('#lIva').onchange=fcLink;$('#lI').addEventListener('change',fcLink);fcLink()}
   const del=$('#lDel');if(del)del.onclick=async()=>{if(del.dataset.sure){await db.doc('collegamenti/'+l.id).delete();delete L[l.k];dlg.close();renderAll()}else{del.dataset.sure=1;del.textContent='Tocchi di nuovo per eliminare'}};
 }
 $('#nuovoL').addEventListener('click',()=>dlgLink());
 $('#tabL').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)dlgLink(Object.values(L).find(l=>l.id===b.dataset.id))});
+$('#tabL').addEventListener('click',e=>{if(e.target.closest('#costiB'))dlgCosti()});
 $('#nuovoP2').addEventListener('click',()=>dlgProdotto());
 $('#manuale').addEventListener('click',()=>dlgCarico());
 $('#manuale2').addEventListener('click',()=>dlgCarico());
@@ -1274,7 +1431,7 @@ function adattatore(fs){
   const ref=p=>fb.doc(fs,...p.split('/'));
   // una scrittura vale subito su questo dispositivo e parte appena c'è rete: non si aspetta il server
   const invia=pr=>{pr.catch(e=>{console.error(e);stato('err','Salvataggio non riuscito ('+(e.code||e.message)+'). Ricarichi l\'app e controlli il dato.')});return Promise.resolve()};
-  const q=(c,o=[])=>({orderBy:(f,d)=>q(c,[...o,fb.orderBy(f,d)]),limit:n=>q(c,[...o,fb.limit(n)]),onSnapshot:(ok,ko)=>fb.onSnapshot(o.length?fb.query(fb.collection(fs,c),...o):fb.collection(fs,c),ok,ko)});
+  const q=(c,o=[])=>({orderBy:(f,d)=>q(c,[...o,fb.orderBy(f,d)]),limit:n=>q(c,[...o,fb.limit(n)]),onSnapshot:(ok,ko,op)=>{const r=o.length?fb.query(fb.collection(fs,c),...o):fb.collection(fs,c);return op?fb.onSnapshot(r,op,ok,ko):fb.onSnapshot(r,ok,ko)}});
   return{fs,ref,invia,collection:c=>q(c),
     doc:p=>({get:async()=>{const s=await fb.getDoc(ref(p));return{exists:s.exists(),data:()=>s.data()}},set:v=>invia(fb.setDoc(ref(p),v)),update:v=>invia(fb.updateDoc(ref(p),v)),delete:()=>invia(fb.deleteDoc(ref(p)))})};
 }
@@ -1287,7 +1444,11 @@ function ascolta(){
     db.collection('collegamenti').onSnapshot(s=>{L={};for(const d of s.docs){const x=d.data();L[x.k||norm(x.voce)]={...x,id:d.id}}renderAll()},err),
     db.collection('alias').onSnapshot(s=>{A={};for(const d of s.docs){const x=d.data();A[x.k]=x}},err),
     db.collection('movimenti').orderBy('giorno','desc').limit(31).onSnapshot(s=>{M=s.docs.map(d=>d.data()).sort((a,b)=>b.giorno.localeCompare(a.giorno));segna('movimenti','fattura','oggi','ordine')},err),
-    db.collection('report').orderBy('data','desc').limit(60).onSnapshot(s=>{R=s.docs.map(d=>d.data()).sort((a,b)=>b.data.localeCompare(a.data));segna('oggi','report')},err)
+    db.collection('report').orderBy('data','desc').limit(60).onSnapshot(s=>{R=s.docs.map(d=>d.data()).sort((a,b)=>b.data.localeCompare(a.data));segna('oggi','report')},err),
+    // costi e incassi: li legge solo il titolare (regole di Firestore); per gli altri l'ascolto è rifiutato e il food cost resta nascosto.
+    // Le copie salvate sul dispositivo non contano: si aspetta la risposta del server (anche quando i dati non sono cambiati)
+    db.collection('costi').onSnapshot(s=>{if(s.metadata.fromCache)return;C={};for(const d of s.docs){const x=d.data();if(x&&+x.costo>=0)C[d.id]=x}renderAll()},()=>{if(C){C=null;renderAll()}},{includeMetadataChanges:true}),
+    db.collection('incassi').orderBy('data','desc').limit(60).onSnapshot(s=>{if(s.metadata.fromCache)return;INC={};for(const d of s.docs){const x=d.data();if(x?.data)INC[x.data]=x}segna('oggi','report')},()=>{},{includeMetadataChanges:true})
   ];
 }
 function entrato(u){
@@ -1296,7 +1457,7 @@ function entrato(u){
   altezzaNav();route();ascolta();
 }
 function uscito(){
-  for(const f of via)f();via=[];utente=null;pronto=false;vista='';P={};L={};A={};M=[];R=[];renderAll();
+  for(const f of via)f();via=[];utente=null;pronto=false;vista='';P={};L={};A={};M=[];R=[];C=null;INC={};renderAll();
   $('#nav').hidden=true;for(const x in viste)$('#v-'+x).hidden=true;stato();
   $('#v-accesso').hidden=false;aggiornaInstalla();
 }
