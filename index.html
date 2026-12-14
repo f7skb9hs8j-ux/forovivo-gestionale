@@ -1441,6 +1441,8 @@ renderAll();
 /* ---------- archivio: Firebase ---------- */
 // valori pubblici del progetto Firebase (non sono segreti: chi può leggere e scrivere lo decidono le regole di Firestore)
 const FB_CONFIG={apiKey:'AIzaSyBewayS-knPo0LRtctJY66EaEz4ho7_pmA',authDomain:'forovivo-9e7c2.firebaseapp.com',projectId:'forovivo-9e7c2',storageBucket:'forovivo-9e7c2.firebasestorage.app',messagingSenderId:'1013431524552',appId:'1:1013431524552:web:a7fdc24b53e4647aa419fd'};
+// chiave pubblica del sito reCAPTCHA v3 per App Check: Google accetta le letture delle fatture solo dalla nostra app
+const APPCHECK_KEY='6LcStUcuAAAAACDnIZ_F6CpaPaNiuxFj_i_gP1Vg';
 const EMU=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).has('emu');
 function stato(cl,t){const e=$('#stato');e.hidden=!t;e.className='msg'+(cl?' '+cl:'');e.textContent=t||''}
 function aspetta(t){const s=$('#stato');s.className='msg';s.innerHTML=corre(t);s.hidden=false}
@@ -1541,6 +1543,7 @@ async function avvia(){
   const cfg=EMU?{apiKey:'demo-key',authDomain:'demo-forovivo.firebaseapp.com',projectId:'demo-forovivo',appId:'demo'}:FB_CONFIG;
   if(!cfg.projectId){stato('err','L\'app non è ancora collegata al suo archivio.');return}
   const app=fb.initializeApp(cfg);
+  if(!EMU&&APPCHECK_KEY)try{fb.initializeAppCheck(app,{provider:new fb.ReCaptchaV3Provider(APPCHECK_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.error(e)}
   auth=fb.initializeAuth(app,{persistence:[fb.indexedDBLocalPersistence,fb.browserLocalPersistence]});
   let fs;try{fs=fb.initializeFirestore(app,{localCache:fb.persistentLocalCache({tabManager:fb.persistentMultipleTabManager()})})}catch{fs=fb.initializeFirestore(app,{})}
   if(EMU){fb.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});fb.connectFirestoreEmulator(fs,'127.0.0.1',8080)}
