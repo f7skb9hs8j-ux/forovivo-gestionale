@@ -206,6 +206,29 @@ dialog form{padding:22px;display:grid;gap:14px;text-align:center}
 .grafico .b{fill:light-dark(#d3ccbd,#4d473e)}
 .grafico .b.ult{fill:var(--gold)}
 .grafico .b.on{opacity:.6}
+/* conti: entrate (oro) e uscite (blu), solo per gli amministratori */
+.pconti .seg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.pconti .per{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.pconti .per b{font:600 17px/1.2 Cinzel,Georgia,serif;min-width:12ch}
+.pconti .per input{width:auto}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi div{border:1px solid var(--line);border-radius:14px;padding:10px 6px;display:grid;gap:2px}
+.kpi span{font-size:12.5px;color:var(--mut)}
+.kpi b{font-size:18px;font-variant-numeric:tabular-nums}
+.kpi .neg{color:var(--red)}
+.leg{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(--mut)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.grafico .e,.leg .e{fill:light-dark(#9a7420,#b8922c);background:light-dark(#9a7420,#b8922c)}
+.grafico .u,.leg .u{fill:light-dark(#3f6aa8,#6f9ad6);background:light-dark(#3f6aa8,#6f9ad6)}
+.grafico .hit{fill:transparent;cursor:pointer}
+.grafico .hit.on{fill:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.07))}
+.uscite{list-style:none;margin:0;padding:0;text-align:left}
+.uscite li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.uscite li div{flex:1;min-width:0}
+.uscite li small{display:block;color:var(--mut)}
+.uscite .imp{font-weight:600;font-variant-numeric:tabular-nums}
+.spesa{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;text-align:left}
+.totF{display:grid;gap:4px;max-width:260px;margin:12px auto 0;text-align:left}
 .grafico .l{fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .grafico .ar{fill:var(--goldf);opacity:.1}
 .grafico .min{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:6 4}
@@ -288,7 +311,7 @@ main .fcTesta p{margin:0}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(max-width:700px){
   header{padding-bottom:12px}
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--black);border-top:1px solid #2c2924;padding:0 0 env(safe-area-inset-bottom)}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;background:var(--black);border-top:1px solid #2c2924;padding:0 0 env(safe-area-inset-bottom)}
   nav a{flex-direction:column;justify-content:center;gap:3px;padding:9px 2px 8px;font-size:12px;line-height:1.15;text-align:center;border-bottom:0;border-top:3px solid transparent}
   nav svg{width:22px;height:22px}
   main{padding-top:18px;padding-bottom:calc(var(--nav,64px) + 56px)}
@@ -348,6 +371,7 @@ nav a:active{opacity:.65}
     <a href="#oggi" data-t="oggi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Oggi</a>
     <a href="#magazzino" data-t="magazzino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>Inventario</a>
     <a href="#fattura" data-t="fattura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14l3 3 3-3"/></svg>Scarico fatture</a>
+    <a href="#conti" data-t="conti" id="navConti" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Conti</a>
     <a href="#impostazioni" data-t="impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Impostazioni</a>
   </nav>
 </header>
@@ -451,6 +475,11 @@ nav a:active{opacity:.65}
   <div id="movs"></div>
 </section>
 
+<section id="v-conti" class="pconti" hidden>
+  <h1>Conti</h1>
+  <div id="contiB"></div>
+</section>
+
 <section id="v-impostazioni" hidden>
   <h1>Impostazioni</h1>
   <div class="grid2">
@@ -495,7 +524,7 @@ let C=null,INC={};
 let pronto=false;
 
 /* ---------- navigazione: 4 sezioni (Oggi, Inventario, Scarico fatture, Impostazioni), più le pagine che si aprono da Oggi e da Inventario ---------- */
-const viste={oggi:'oggi',report:'oggi',porta:'oggi',magazzino:'magazzino',conta:'magazzino',ordine:'magazzino',movimenti:'magazzino',fattura:'fattura',impostazioni:'impostazioni'};
+const viste={oggi:'oggi',report:'oggi',porta:'oggi',magazzino:'magazzino',conta:'magazzino',ordine:'magazzino',movimenti:'magazzino',fattura:'fattura',conti:'conti',impostazioni:'impostazioni'};
 const vecchie={panoramica:'magazzino',inventario:'conta',ordini:'ordine',carico:'fattura',collegamenti:'impostazioni'};
 let vista='';
 function route(){
@@ -508,7 +537,7 @@ function route(){
 }
 addEventListener('hashchange',route);
 /* ---------- disegno: solo la pagina visibile, al massimo una volta per fotogramma; le altre quando si aprono ---------- */
-const disegni={oggi:()=>renderOggi(),report:()=>{renderUltimi();if(V)renderReport()},porta:()=>renderPorta(),magazzino:()=>renderMag(),conta:f=>renderInv(f),ordine:()=>renderOrd(),movimenti:()=>renderMov(),fattura:()=>{renderFatture();if(F)renderFattura()},impostazioni:()=>renderLink()};
+const disegni={oggi:()=>renderOggi(),report:()=>{renderUltimi();if(V)renderReport()},porta:()=>renderPorta(),magazzino:()=>renderMag(),conta:f=>renderInv(f),ordine:()=>renderOrd(),movimenti:()=>renderMov(),fattura:()=>{renderFatture();if(F)renderFattura()},impostazioni:()=>renderLink(),conti:()=>renderConti()};
 const sporche=new Set(Object.keys(disegni));
 let attesa=0,attesaT=0;
 function disegna(force){
@@ -1127,7 +1156,8 @@ function fatturaXML(t){
   const ced=x.getElementsByTagNameNS('*','CedentePrestatore')[0];
   const forn=ced?(tag(ced,'Denominazione')||(tag(ced,'Nome')+' '+tag(ced,'Cognome')).trim()):'';
   const righe=[...x.getElementsByTagNameNS('*','DettaglioLinee')].map(l=>({descr:tag(l,'Descrizione'),qta:+tag(l,'Quantita')||1,um:tag(l,'UnitaMisura'),prezzo:tag(l,'PrezzoTotale')!==''?(+tag(l,'PrezzoTotale')||0)/(+tag(l,'Quantita')||1):+tag(l,'PrezzoUnitario')||0})).filter(r=>r.descr&&r.prezzo>=0);
-  return{fornitore:forn,numero:tag(x,'Numero'),data:tag(x,'Data'),righe};
+  const imp=[...x.getElementsByTagNameNS('*','DatiRiepilogo')].reduce((a,r)=>a+(+tag(r,'ImponibileImporto')||0),0);
+  return{fornitore:forn,numero:tag(x,'Numero'),data:tag(x,'Data'),righe,totale:+tag(x,'ImportoTotaleDocumento')||0,imponibile:Math.round(imp*100)/100};
 }
 // Fattura PDF con testo (non elettronica): una riga è valida se contiene tre numeri con quantità × prezzo = importo.
 const numIt=t=>{t=String(t).replace(/[€\s]/g,'');if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)||/^-?\d+,\d+$/.test(t))return +t.replace(/\./g,'').replace(',','.');if(/^-?\d+(\.\d+)?$/.test(t))return +t;return null};
@@ -1185,14 +1215,17 @@ prepDrop($('#dropF'),$('#fileF'),async file=>{
     const c=await leggi(file);let f=c.testo?fatturaXML(c.testo):null;
     if(!f)f=fatturaPDF(c);
     if(!f){
-      const v=await chiedi(`Sei l'assistente di magazzino di un ristorante italiano. Dal documento allegato (fattura o bolla di consegna) estrai le righe di merce. Prodotti già in magazzino (id | nome | unità):\n${elencoProd()||'(nessuno)'}\n\nRispondi solo con JSON: {"fornitore":string,"numero":string,"data":"AAAA-MM-GG","righe":[{"descr":string,"qta":number,"um":string,"prodotto":id del prodotto in magazzino corrispondente oppure "","pezzi":numero di unità di magazzino contenute in una unità della riga (es. cartone da 12 bottiglie = 12, altrimenti 1),"prezzo":prezzo di una unità della riga senza IVA, già scontato (0 se non c'è)}]}. Escludi spese di trasporto, cauzioni e sconti.${c.testo?'\n\nDOCUMENTO:\n'+c.testo.slice(0,60000):''}`,c.immagini);
-      f={fornitore:v.fornitore||'',numero:v.numero||'',data:v.data||'',righe:(v.righe||[]).map(r=>({descr:String(r.descr||''),qta:+r.qta||0,um:String(r.um||''),ai:{p:P[r.prodotto]?r.prodotto:'',f:+r.pezzi||1},prezzo:+r.prezzo>0?+r.prezzo:0}))};
+      const v=await chiedi(`Sei l'assistente di magazzino di un ristorante italiano. Dal documento allegato (fattura o bolla di consegna) estrai le righe di merce. Prodotti già in magazzino (id | nome | unità):\n${elencoProd()||'(nessuno)'}\n\nRispondi solo con JSON: {"fornitore":string,"numero":string,"data":"AAAA-MM-GG","righe":[{"descr":string,"qta":number,"um":string,"prodotto":id del prodotto in magazzino corrispondente oppure "","pezzi":numero di unità di magazzino contenute in una unità della riga (es. cartone da 12 bottiglie = 12, altrimenti 1),"prezzo":prezzo di una unità della riga senza IVA, già scontato (0 se non c'è)}],"imponibile":totale imponibile senza IVA (0 se non c'è),"totale":totale del documento IVA compresa (0 se non c'è)}. Escludi spese di trasporto, cauzioni e sconti.${c.testo?'\n\nDOCUMENTO:\n'+c.testo.slice(0,60000):''}`,c.immagini);
+      f={fornitore:v.fornitore||'',numero:v.numero||'',data:v.data||'',righe:(v.righe||[]).map(r=>({descr:String(r.descr||''),qta:+r.qta||0,um:String(r.um||''),ai:{p:P[r.prodotto]?r.prodotto:'',f:+r.pezzi||1},prezzo:+r.prezzo>0?+r.prezzo:0})),totale:+v.totale>0?+v.totale:0,imponibile:+v.imponibile>0?+v.imponibile:0};
     }
     // «ok» = abbinamento già confermato in una fattura precedente: la riga si mostra chiusa
     for(const r of f.righe){const a=A[norm(r.descr)],g=a||r.ai||indovina(r.descr);r.p=g.p;r.f=g.f||1;r.ok=!!a&&(!a.p||!!P[a.p])}
     // suggerimenti automatici per le righe senza abbinamento
     const mancanti=f.righe.filter(r=>!r.p&&!r.ok);
     if(mancanti.length&&ai&&prodotti().length){try{const v=await chiedi(`Abbina ogni riga di fattura a un prodotto del magazzino di un ristorante. Prodotti (id | nome | unità):\n${elencoProd()}\n\nRighe:\n${mancanti.map((r,i)=>i+') '+r.descr+' | '+r.qta+' '+r.um).join('\n')}\n\nRispondi solo con JSON: [{"i":numero riga,"prodotto":id oppure "" se nessuno corrisponde,"pezzi":unità di magazzino per unità di riga}]`);for(const a of v||[]){const r=mancanti[a.i];if(r&&P[a.prodotto]){r.p=a.prodotto;r.f=+a.pezzi||1}}}catch{}}
+    // senza totali letti dal documento: la somma delle righe
+    f.imponibile=+f.imponibile>0?+f.imponibile:Math.round(f.righe.reduce((a,r)=>a+(r.prezzo>0?r.prezzo*r.qta:0),0)*100)/100;
+    f.totale=+f.totale>0?+f.totale:f.imponibile;
     F=f;renderFattura();
   }catch(err){out.innerHTML=`<p class="msg err">Non sono riuscito a leggere la fattura: ${esc(err.message||err)}</p>`}
 });
@@ -1212,9 +1245,11 @@ function renderFattura(){
   $('#outF').innerHTML=`<h2 style="margin-top:8px">${esc(f.fornitore||'Fornitore non indicato')}</h2>
    <p class="note" style="margin:4px auto 8px">${f.numero?'Fattura '+esc(f.numero):'Fattura'}${f.data?' del '+esc(dataF(f.data)):''} · ${nv?quanti(nv,'riga da controllare','righe da controllare'):'righe già abbinate'}</p>
    <div class="righeF">${idx.map(i=>rigaF(f.righe[i],i)).join('')}</div>
+   ${C?`<label class="totF">Totale della fattura, IVA compresa (€)<input id="fTot" type="number" inputmode="decimal" step="0.01" min="0" value="${f.totale||''}"></label>`:''}
    <div class="row" style="margin-top:14px"><button type="button" class="ghost" id="fAnn">Annulla</button><button class="pri" id="fOk"${nc?'':' disabled'}>Carica in magazzino</button></div>`;
 }
 $('#outF').addEventListener('change',e=>{
+  if(e.target.id==='fTot'){F.totale=Math.max(0,+e.target.value||0);return}
   const row=e.target.closest('[data-i]');if(!row)return;const r=F.righe[row.dataset.i];
   if(e.target.dataset.k==='p'){
     if(e.target.value==='+'){const prima=new Set(Object.keys(P));dlgProdotto();dlg.addEventListener('close',()=>{const nuovo=Object.keys(P).find(k=>!prima.has(k));if(nuovo)r.p=nuovo;renderFattura()},{once:true});return}
@@ -1234,10 +1269,157 @@ $('#outF').addEventListener('click',async e=>{
       await muovi(F.righe.filter(r=>P[r.p]).map(r=>({p:r.p,q:r.qta*r.f,d:r.qta*r.f,tipo:'carico',forn:String(F.fornitore||'').trim()})),'fattura',rif);
       for(const r of F.righe){const k=norm(r.descr),v={k,p:P[r.p]?r.p:'',f:r.f,descr:r.descr},a=A[k];if(k&&(!a||a.p!==v.p||a.f!==v.f)){await db.doc('alias/'+slug(k).slice(0,60)).set(v).catch(()=>{});A[k]=v}}
       await costiFattura(F);
+      await salvaFattura(F);
       const n=F.righe.filter(r=>P[r.p]).length;F=null;$('#outF').innerHTML=`<p class="msg">${fatto(`Fattura caricata: ${quanti(n,'prodotto aggiornato','prodotti aggiornati')}, merce messa in magazzino.`)}</p>`;
     }catch(err){t.disabled=false;t.textContent='Carica in magazzino';alert0(err)}
   }
 });
+// la fattura caricata entra nelle uscite (pagina Conti): una sola volta per fornitore, numero e data
+function salvaFattura(f){
+  const g=/^\d{4}-\d\d-\d\d$/.test(f.data||'')&&f.data<=oggi()?f.data:oggi(),forn=String(f.fornitore||'').trim().slice(0,120),num=String(f.numero||'').trim().slice(0,40);
+  const lim=x=>Math.min(1e6,Math.max(0,Math.round((+x||0)*100)/100));
+  const id=norm(forn+' '+num+' '+g).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,120)||'fattura-'+Date.now();
+  const x={data:g,fornitore:forn,numero:num,totale:lim(f.totale),imponibile:lim(f.imponibile),t:Date.now()};
+  if(CD&&g>=CD.a&&g<=CD.b){CD.fat=CD.fat.filter(y=>y.id!==id);CD.fat.push({...x,id});segna('conti')}
+  return db.doc('fatture/'+id).set(x);
+}
+
+/* ---------- conti: entrate e uscite per giorno, settimana, mese e anno (solo chi amministra) ---------- */
+const CATSPESE=['Affitto','Personale','Bollette','Tasse','Manutenzione','Altro'];
+const MESIN=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const isoD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const daIso=g=>{const [y,m,d]=g.split('-').map(Number);return new Date(y,m-1,d)};
+let CT={v:'mese',d:oggi()},CD=null,CG=null;
+function periodo(v,g){
+  const d=daIso(g);
+  if(v==='giorno')return{a:g,b:g};
+  if(v==='settimana'){const l=new Date(d);l.setDate(d.getDate()-(d.getDay()+6)%7);const e=new Date(l);e.setDate(l.getDate()+6);return{a:isoD(l),b:isoD(e)}}
+  if(v==='mese')return{a:isoD(new Date(d.getFullYear(),d.getMonth(),1)),b:isoD(new Date(d.getFullYear(),d.getMonth()+1,0))};
+  return{a:d.getFullYear()+'-01-01',b:d.getFullYear()+'-12-31'};
+}
+function nomePeriodo(v,g){
+  const d=daIso(g),{a,b}=periodo(v,g);
+  if(v==='giorno')return giorno(g);
+  if(v==='settimana'){const x=daIso(a),y=daIso(b);return `${x.getDate()} ${x.getMonth()!==y.getMonth()?MESIN[x.getMonth()].slice(0,3)+' ':''}– ${y.getDate()} ${MESIN[y.getMonth()].slice(0,3)} ${y.getFullYear()}`}
+  if(v==='mese')return MESIN[d.getMonth()].replace(/^./,c=>c.toUpperCase())+' '+d.getFullYear();
+  return String(d.getFullYear());
+}
+function sposta(k){
+  const d=daIso(CT.d);
+  if(CT.v==='giorno')d.setDate(d.getDate()+k);else if(CT.v==='settimana')d.setDate(d.getDate()+7*k);else if(CT.v==='mese'){d.setDate(1);d.setMonth(d.getMonth()+k)}else d.setFullYear(d.getFullYear()+k);
+  CT.d=isoD(d);renderConti();
+}
+async function caricaConti(a,b){
+  const k=a+'|'+b;if(CD&&CD.k===k)return;
+  CD={k,a,b,pronto:false,inc:[],fat:[],spe:[]};
+  try{
+    const [inc,fat,spe]=await Promise.all(['incassi','fatture','spese'].map(c=>db.collection(c).where('data','>=',a).where('data','<=',b).get()));
+    if(CD.k!==k)return;CD={k,a,b,pronto:true,inc,fat,spe};
+  }catch(e){if(CD.k===k)CD={k,a,b,pronto:true,err:e.code||e.message,inc:[],fat:[],spe:[]}}
+  segna('conti');
+}
+// una colonna (o una riga) per ogni parte del periodo: i giorni della settimana o del mese, i mesi dell'anno
+function partiConti(){
+  const {a,b}=periodo(CT.v,CT.d);
+  if(CT.v==='anno'){const y=a.slice(0,4);return MESIN.map((m,i)=>({k:y+'-'+pad(i+1),et:m.slice(0,3),nome:m.replace(/^./,c=>c.toUpperCase())+' '+y,giu:'mese',g:y+'-'+pad(i+1)+'-01'}))}
+  const out=[];for(let d=daIso(a);isoD(d)<=b;d.setDate(d.getDate()+1)){const g=isoD(d);out.push({k:g,et:CT.v==='settimana'?['dom','lun','mar','mer','gio','ven','sab'][d.getDay()]:String(d.getDate()),nome:giorno(g),giu:'giorno',g})}
+  return out;
+}
+const entrata=x=>+x.incasso||0,uscitaF=x=>+x.totale||0,uscitaS=x=>+x.importo||0;
+function renderConti(){
+  const el=$('#contiB');
+  if(!C){el.innerHTML='<p class="note">Questa pagina la vedono solo gli amministratori.</p>';return}
+  const {a,b}=periodo(CT.v,CT.d);
+  if(!CD||CD.k!==a+'|'+b){caricaConti(a,b)}
+  const seg=['giorno','settimana','mese','anno'].map(v=>`<button type="button" class="chip${CT.v===v?' on':''}" data-v="${v}" aria-pressed="${CT.v===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('');
+  let h=`<div class="card"><div class="seg" role="group" aria-label="Periodo">${seg}</div>
+   <div class="per"><button type="button" class="sm ghost" data-s="-1" aria-label="Periodo precedente">‹</button><b>${esc(nomePeriodo(CT.v,CT.d))}</b><button type="button" class="sm ghost" data-s="1" aria-label="Periodo successivo">›</button>
+   <input type="date" id="contiD" value="${CT.d}" aria-label="Scegli il giorno"></div>`;
+  if(!CD||!CD.pronto){el.innerHTML=h+`<p class="msg">${corre('Carico i conti…')}</p></div>`;return}
+  if(CD.err){el.innerHTML=h+`<p class="msg err">Non riesco a leggere i conti (${esc(CD.err)}). Controlli la connessione e riapra la pagina.</p></div>`;return}
+  const E=CD.inc.reduce((s,x)=>s+entrata(x),0),U=CD.fat.reduce((s,x)=>s+uscitaF(x),0)+CD.spe.reduce((s,x)=>s+uscitaS(x),0),D=E-U;
+  h+=`<div class="kpi"><div><span>Entrate</span><b>${eur(E,0)}</b></div><div><span>Uscite</span><b>${eur(U,0)}</b></div><div><span>Differenza</span><b class="${D<0?'neg':''}">${D<0?'−':''}${eur(Math.abs(D),0)}</b></div></div>
+   <p class="note" style="margin:0">Importi IVA compresa. Entrate dai report della sera, uscite dalle fatture caricate e dalle spese scritte qui.</p></div>`;
+  h+=CT.v==='giorno'?graficoGiorno():graficoPeriodo();
+  h+=listaUscite()+formSpesa();
+  if(el._h!==h){el._h=h;el.innerHTML=h;if(CG)leggiConti(CG.sel)}
+}
+function graficoPeriodo(){
+  const ps=partiConti(),key=g=>CT.v==='anno'?g.slice(0,7):g,e={},u={};
+  for(const x of CD.inc)e[key(x.data)]=(e[key(x.data)]||0)+entrata(x);
+  for(const x of CD.fat)u[key(x.data)]=(u[key(x.data)]||0)+uscitaF(x);
+  for(const x of CD.spe)u[key(x.data)]=(u[key(x.data)]||0)+uscitaS(x);
+  const ev=ps.map(p=>e[p.k]||0),uv=ps.map(p=>u[p.k]||0),max=Math.max(...ev,...uv,1);
+  const n=ps.length,W=Math.max(336,n*16),H=170,T=12,B=22,sl=W/n,bw=Math.max(3,Math.min(14,sl/2-3));
+  const yy=q=>+(H-B-(H-B-T)*q/max).toFixed(1);
+  let s=`<line class="asse" x1="0" y1="${H-B}" x2="${W}" y2="${H-B}"/>`;
+  ps.forEach((p,i)=>{
+    const x0=i*sl+sl/2;
+    if(ev[i]>0){const y=yy(ev[i]);s+=`<path class="e" d="${colonnaSvg(+(x0-bw-1).toFixed(1),y,bw,H-B-y)}"/>`}
+    if(uv[i]>0){const y=yy(uv[i]);s+=`<path class="u" d="${colonnaSvg(+(x0+1).toFixed(1),y,bw,H-B-y)}"/>`}
+    const passo=n>20?5:1;if(i%passo===0||i===n-1)s+=`<text x="${x0.toFixed(1)}" y="${H-5}" text-anchor="middle">${esc(p.et)}</text>`;
+  });
+  s+=ps.map((p,i)=>`<rect class="hit" data-i="${i}" x="${(i*sl).toFixed(1)}" y="0" width="${sl.toFixed(1)}" height="${H}"/>`).join('');
+  const oggiI=ps.findIndex(p=>p.k===(CT.v==='anno'?oggi().slice(0,7):oggi()));
+  CG={ps,ev,uv,sel:CG&&CG.n===n&&CG.k===CD.k?CG.sel:(oggiI>=0?oggiI:ev.reduce((m,v,i)=>v>ev[m]?i:m,0)),n,k:CD.k};
+  return `<div class="card grafico" id="contiG"><h2>${CT.v==='anno'?'Mese per mese':'Giorno per giorno'}</h2>
+   <div class="leg"><span><i class="e"></i>Entrate</span><span><i class="u"></i>Uscite</span></div>
+   <p class="lettura" id="contiL"></p>
+   <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Entrate e uscite, ${esc(nomePeriodo(CT.v,CT.d))}">${s}</svg>
+   <p class="note" style="margin:0">Tocchi una colonna per leggerla, due volte per aprirla.</p>
+   <details><summary>Vedi i numeri</summary><table><thead><tr><th>${CT.v==='anno'?'Mese':'Giorno'}</th><th>Entrate</th><th>Uscite</th></tr></thead><tbody>${ps.map((p,i)=>ev[i]||uv[i]?`<tr><td>${esc(p.nome)}</td><td class="n">${eur(ev[i])}</td><td class="n">${eur(uv[i])}</td></tr>`:'').join('')}</tbody></table></details></div>`;
+}
+function leggiConti(i){
+  if(!CG||!$('#contiL'))return;CG.sel=i;const p=CG.ps[i];
+  $('#contiL').innerHTML=`${esc(p.nome)}: entrate <b>${eur(CG.ev[i])}</b> · uscite <b>${eur(CG.uv[i])}</b>`;
+  for(const r of $('#contiG').querySelectorAll('.hit'))r.classList.toggle('on',+r.dataset.i===i);
+}
+// il giorno: incassi per sezione del menù (pizze, bevande…), dalle vendite del report
+function graficoGiorno(){
+  CG=null;const x=CD.inc[0];
+  if(!x)return `<div class="card"><h2>Incassi del giorno</h2><p class="note" style="margin:0">Per questo giorno non c'è un report della sera con gli importi.</p></div>`;
+  const g={};for(const v of x.vendite||[]){const k=sezione(link(v.v));g[k]=(g[k]||0)+(+v.e||0)}
+  const tot=Object.values(g).reduce((a,b)=>a+b,0)||1,k=entrata(x)/tot,rs=Object.entries(g).map(([n,v])=>[n,v*k]).sort((a,b)=>b[1]-a[1]);
+  const max=Math.max(...rs.map(r=>r[1]),1),W=336,RH=26,H=rs.length*RH+4,LW=128;
+  let s='';rs.forEach(([n,v],i)=>{const y=i*RH+4,w=Math.max(2,(W-LW-70)*v/max);s+=`<text x="${LW-8}" y="${y+15}" text-anchor="end">${esc(n.length>20?n.slice(0,19)+'…':n)}</text><path class="e" d="M${LW} ${y+3}h${(w-4).toFixed(1)}q4 0 4 4v8q0 4-4 4h${-(w-4).toFixed(1)}z"/><text class="v" x="${(LW+w+6).toFixed(1)}" y="${y+15}">${eur(v,0)}</text>`});
+  return `<div class="card grafico"><h2>Incassi del giorno per sezione</h2><p class="note" style="margin:0">Totale ${eur(entrata(x))}${x.vendite?.length?' · '+quanti(x.vendite.reduce((a,v)=>a+(+v.q||0),0),'pezzo venduto','pezzi venduti'):''}</p>
+   <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Incassi per sezione del menù">${s}</svg>
+   <details><summary>Vedi le voci</summary><table><thead><tr><th>Voce</th><th>Pezzi</th><th>Importo</th></tr></thead><tbody>${[...(x.vendite||[])].sort((a,b)=>b.e-a.e).map(v=>`<tr><td>${esc(v.v)}</td><td class="n">${fmt(v.q)}</td><td class="n">${eur(v.e)}</td></tr>`).join('')}</tbody></table></details></div>`;
+}
+function listaUscite(){
+  const rs=[...CD.fat.map(x=>({c:'fatture',id:x.id,data:x.data,tit:x.fornitore||'Fattura',sub:'Fattura'+(x.numero?' n. '+x.numero:''),imp:uscitaF(x)})),...CD.spe.map(x=>({c:'spese',id:x.id,data:x.data,tit:x.categoria,sub:x.nota||'Spesa scritta a mano',imp:uscitaS(x)}))].sort((a,b)=>b.data.localeCompare(a.data)||b.imp-a.imp);
+  return `<div class="card"><h2>Uscite</h2>${rs.length?`<ul class="uscite">${rs.map(r=>`<li><div><b>${esc(r.tit)}</b><small>${esc(dataF(r.data))} · ${esc(r.sub)}</small></div><span class="imp">${eur(r.imp)}</span><button type="button" class="sm ghost" data-del="${r.c}/${esc(r.id)}" aria-label="Elimina ${esc(r.tit)}">Elimina</button></li>`).join('')}</ul>`:'<p class="note" style="margin:0">Nessuna uscita in questo periodo.</p>'}</div>`;
+}
+function formSpesa(){
+  const {a,b}=periodo(CT.v,CT.d),g=oggi()>=a&&oggi()<=b?oggi():CT.d;
+  return `<form class="card" id="spesaF"><h2>Aggiungi spesa</h2><p class="note" style="margin:0">Affitto, stipendi, bollette e tutto quello che non arriva con una fattura caricata.</p>
+   <div class="spesa"><label>Giorno<input type="date" name="data" value="${g}" required></label><label>Importo (€)<input name="importo" type="number" inputmode="decimal" step="0.01" min="0.01" max="1000000" required></label>
+   <label>Tipo<select name="categoria">${CATSPESE.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Nota<input name="nota" maxlength="200" placeholder="Facoltativa"></label></div>
+   <button class="pri">Aggiungi spesa</button></form>`;
+}
+$('#contiB').addEventListener('click',e=>{
+  const t=e.target.closest('button,.hit');if(!t)return;
+  if(t.dataset.v){CT.v=t.dataset.v;CG=null;renderConti();return}
+  if(t.dataset.s){CG=null;sposta(+t.dataset.s);return}
+  if(t.classList.contains('hit')){const i=+t.dataset.i;if(CG&&CG.sel===i&&e.detail>0&&t._tocco){const p=CG.ps[i];CT={v:p.giu,d:p.g};CG=null;renderConti();return}for(const r of $('#contiG').querySelectorAll('.hit'))r._tocco=false;t._tocco=true;leggiConti(i);return}
+  if(t.dataset.del){
+    if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tocchi per confermare';return}
+    const [c,id]=t.dataset.del.split('/');db.doc(c+'/'+id).delete();
+    if(c==='fatture')CD.fat=CD.fat.filter(x=>x.id!==id);else CD.spe=CD.spe.filter(x=>x.id!==id);renderConti();
+  }
+});
+for(const ev of ['pointermove'])$('#contiB').addEventListener(ev,e=>{const r=e.target.closest('.hit');if(r&&e.pointerType==='mouse'&&CG&&CG.sel!==+r.dataset.i)leggiConti(+r.dataset.i)});
+$('#contiB').addEventListener('change',e=>{if(e.target.id==='contiD'&&e.target.value){CT.d=e.target.value;CG=null;renderConti()}});
+$('#contiB').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
+  const imp=Math.round(+v.importo*100)/100;if(!(imp>0)||!/^\d{4}-\d\d-\d\d$/.test(v.data))return;
+  const x={data:v.data,importo:Math.min(imp,1e6),categoria:CATSPESE.includes(v.categoria)?v.categoria:'Altro',nota:String(v.nota||'').trim().slice(0,200),t:Date.now()},id=slug(x.categoria+' '+x.data);
+  db.doc('spese/'+id).set(x);
+  if(CD&&x.data>=CD.a&&x.data<=CD.b)CD.spe.push({...x,id});
+  el0(f);renderConti();
+});
+const el0=f=>{f.reset()};
+
 function alert0(err){const m=document.createElement('p');m.className='msg err';m.textContent='Operazione non riuscita: '+(err?.message||err);$('main').prepend(m);setTimeout(()=>m.remove(),6000)}
 
 /* ---------- report della sera ---------- */
@@ -1433,6 +1615,7 @@ $('#manuale2').addEventListener('click',()=>dlgCarico());
 
 /* ---------- avvio ---------- */
 function renderAll(){
+  $('#navConti').hidden=!C;
   segna();
   const id=dlgF.dataset.pan;if(dlg.open&&id){if(P[id])pannello(P[id]);else dlg.close()}
 }
@@ -1450,7 +1633,8 @@ function adattatore(fs){
   const ref=p=>fb.doc(fs,...p.split('/'));
   // una scrittura vale subito su questo dispositivo e parte appena c'è rete: non si aspetta il server
   const invia=pr=>{pr.catch(e=>{console.error(e);stato('err','Salvataggio non riuscito ('+(e.code||e.message)+'). Ricarichi l\'app e controlli il dato.')});return Promise.resolve()};
-  const q=(c,o=[])=>({orderBy:(f,d)=>q(c,[...o,fb.orderBy(f,d)]),limit:n=>q(c,[...o,fb.limit(n)]),onSnapshot:(ok,ko,op)=>{const r=o.length?fb.query(fb.collection(fs,c),...o):fb.collection(fs,c);return op?fb.onSnapshot(r,op,ok,ko):fb.onSnapshot(r,ok,ko)}});
+  const q=(c,o=[])=>({orderBy:(f,d)=>q(c,[...o,fb.orderBy(f,d)]),limit:n=>q(c,[...o,fb.limit(n)]),where:(f,op,v)=>q(c,[...o,fb.where(f,op,v)]),
+    get:async()=>{const r=o.length?fb.query(fb.collection(fs,c),...o):fb.collection(fs,c);const sn=await fb.getDocs(r);return sn.docs.map(d=>({...d.data(),id:d.id}))},onSnapshot:(ok,ko,op)=>{const r=o.length?fb.query(fb.collection(fs,c),...o):fb.collection(fs,c);return op?fb.onSnapshot(r,op,ok,ko):fb.onSnapshot(r,ok,ko)}});
   return{fs,ref,invia,collection:c=>q(c),
     doc:p=>({get:async()=>{const s=await fb.getDoc(ref(p));return{exists:s.exists(),data:()=>s.data()}},set:(v,o)=>invia(o?fb.setDoc(ref(p),v,o):fb.setDoc(ref(p),v)),update:v=>invia(fb.updateDoc(ref(p),v)),delete:()=>invia(fb.deleteDoc(ref(p)))})};
 }
