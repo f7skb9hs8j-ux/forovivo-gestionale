@@ -59,6 +59,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:4
 a.btn.gold{background:var(--goldf);border-color:var(--goldf);color:#111}
 .indietro{display:inline-block;margin-bottom:8px;padding:6px 4px;color:var(--gold);text-decoration:none;font-weight:600}
 .stretta{max-width:860px;margin:18px auto 0}
+#fAcc{max-width:440px}.aCambia{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.aCambia button{font-weight:600}
+.persone{display:grid;gap:8px;margin-top:10px}.persona{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.persona>div{min-width:0;text-align:left}.persona b,.persona span.note{display:block;overflow-wrap:anywhere}.persona select{width:auto;flex:none}.persona.nuova{border-color:var(--gold)}
 .note{font-size:14px;color:var(--mut)}
 .tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--soft);border:1px solid var(--line);color:var(--mut)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:18px}
@@ -381,15 +383,28 @@ nav a:active{opacity:.65}
 <p class="msg" id="stato" role="status"><span class="attesa"><span class="scena" aria-hidden="true"><svg class="omino" viewBox="0 0 64 64"><g class="om-vel" style="stroke:var(--vel);stroke-width:1.6;stroke-linecap:round"><path d="M8 32h7"/><path d="M4 38.5h8"/><path d="M9 45h6"/></g><g transform="translate(30 60.6)"><ellipse class="om-om" rx="10" ry="1.7" style="fill:var(--omb)"/></g><g transform="translate(30 60.6)"><g class="om-corpo"><g transform="translate(-30 -60.6)"><g transform="translate(28.4 45)"><g class="om-gb" style="--gm:var(--gm2)"><use href="#omG"/></g></g><g transform="translate(31 45)"><g class="om-ga"><use href="#omG"/></g></g><g transform="rotate(6 30 45)"><g transform="translate(25.6 31.2)"><g class="om-bb"><use href="#omA"/></g></g><use href="#omB"/><g transform="translate(30 27.5)"><g class="om-te"><g transform="translate(-30 -27.5)"><use href="#omT"/><g transform="translate(34.5 18.5)"><g class="om-oc"><use href="#omV" x="-34.5" y="-18.5"/></g></g><use href="#omM"/></g></g></g><g transform="translate(35.2 31.2)"><g class="om-pb"><g transform="translate(-35.2 -31.2)"><use href="#omP"/><g transform="rotate(-6 45.6 28.8)"><use href="#omQ"/><g class="om-v1"><use href="#omS" x="45.9" y="17.8"/></g><g class="om-v2"><use href="#omS" x="48.6" y="17.2"/></g></g></g></g></g></g></g></g></g></svg><span class="puntini"><i></i><i></i><i></i></span></span><span>Caricamento dell'inventario…</span></span></p>
 
 <section id="v-accesso" hidden>
-  <h1>Accesso</h1>
+  <h1 id="aTit">Accesso</h1>
   <form class="card stretta" id="fAcc" novalidate>
+    <label id="aNomeL" hidden>Nome e cognome<input id="aNome" autocomplete="name" maxlength="80"></label>
     <label>Email<input type="email" id="aEm" autocomplete="username" inputmode="email" required></label>
     <label>Password<input type="password" id="aPw" autocomplete="current-password" required></label>
+    <label id="aPw2L" hidden>Ripeta la password<input type="password" id="aPw2" autocomplete="new-password"></label>
+    <p class="note" id="aPwN" hidden>Almeno 8 caratteri.</p>
     <button class="pri" id="aOk">Entra</button>
     <button type="button" class="ghost sm" id="aPersa">Password dimenticata?</button>
     <p class="note" id="aMsg" role="status"></p>
+    <p class="note aCambia"><span id="aDom">Non ha ancora un account?</span> <button type="button" class="ghost sm" id="aReg">Si registri</button></p>
   </form>
   <div class="installa-ios note" id="iosA" hidden><b>Prima di entrare, la installi sull'iPhone:</b> in Safari tocchi Condividi, poi «Aggiungi alla schermata Home», e apra ForoVivo dall'icona.</div>
+</section>
+
+<section id="v-attesa" hidden>
+  <h1>Account in attesa</h1>
+  <div class="card stretta">
+    <p id="atTesto"></p>
+    <p class="note" id="atMsg" role="status"></p>
+    <div class="row"><button type="button" class="pri" id="atAncora">Controlli di nuovo</button><button type="button" id="atMail" hidden>Mandi di nuovo l'email</button><button type="button" class="ghost" id="atEsci">Esci</button></div>
+  </div>
 </section>
 
 <section id="v-oggi">
@@ -402,7 +417,7 @@ nav a:active{opacity:.65}
     <a class="azione" href="#report" data-k="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Report della sera<span data-h="Il PDF delle vendite di iPratico">Il PDF delle vendite di iPratico</span></a>
   </div>
   <div class="avvisi" id="avvisi"></div>
-  <div class="avvisi"><a class="avviso" id="avvisoApp" href="#impostazioni" hidden><b>Installi ForoVivo su questo dispositivo</b><span>Avrà la sua icona e si aprirà a schermo intero</span></a></div>
+  <div class="avvisi"><a class="avviso" id="avvisoPersone" href="#impostazioni" hidden><b></b><span>Scelga il ruolo in Impostazioni, sotto «Persone»</span></a><a class="avviso" id="avvisoApp" href="#impostazioni" hidden><b>Installi ForoVivo su questo dispositivo</b><span>Avrà la sua icona e si aprirà a schermo intero</span></a></div>
   <p class="togli"><button type="button" class="ghost" id="togliO">Togli merce rotta, scaduta o offerta</button></p>
   <div class="grid2 cruscotto"><div class="card" id="finisce" hidden></div><div class="card grafico" id="coperti" hidden></div></div>
 </section>
@@ -486,6 +501,11 @@ nav a:active{opacity:.65}
     <div class="card"><h2>Prodotti</h2><div class="row"><button class="pri" id="nuovoP2">Nuovo prodotto</button><button type="button" id="manuale2">Carico a mano</button></div><div id="importaB" hidden><p class="note">L'archivio è vuoto. Può copiare qui i prodotti e i collegamenti iPratico del vecchio gestionale.</p><button type="button" class="gold" id="importa">Importa i dati del vecchio gestionale</button></div></div>
     <div class="card"><h2>App</h2><div><button class="gold" id="installa" hidden>Installa l'app</button></div><p class="note" id="installaN"></p><p class="note" id="iosN" hidden><b>iPhone:</b> in Safari tocchi Condividi, poi «Aggiungi alla schermata Home».</p><p class="note">Indirizzo: <span id="linkApp" style="overflow-wrap:anywhere"></span></p><p><button type="button" class="sm" id="copiaLink">Copia il link</button></p><p class="note" id="utente"></p><p><button type="button" class="sm" id="esci">Esci</button></p></div>
   </div>
+  <div class="card" style="margin-top:18px" id="cardPersone" hidden>
+    <h2>Persone</h2>
+    <p class="note">Chi si registra resta in attesa finché non sceglie qui il suo ruolo. Personale: usa inventario, fatture e report. Amministratore: vede anche costi, incassi e Conti. Il ruolo vale dopo che la persona ha confermato la sua email.</p>
+    <div class="persone" id="persone"></div>
+  </div>
   <div class="card" style="margin-top:18px">
     <h2>Collegamenti iPratico</h2>
     <p class="note">Cosa scarica dall'inventario ogni voce venduta su iPratico.</p>
@@ -522,13 +542,16 @@ let P={},L={},A={},M=[],R=[];
 // food cost: C = costi d'acquisto per prodotto (null = chi usa l'app non li vede: li legge solo il titolare), INC = incassi delle serate per data
 let C=null,INC={};
 let pronto=false;
+// persone: U = tutti gli account (solo chi amministra), IO = la scheda di chi usa l'app, ATT = schermata «in attesa»
+let U=null,IO=null,ATT=false,viaIo=null,nomeReg='',REG=false;
+const RUOLI=[['attesa','In attesa'],['personale','Personale'],['amministratore','Amministratore'],['bloccato','Senza accesso']];
 
 /* ---------- navigazione: 4 sezioni (Oggi, Inventario, Scarico fatture, Impostazioni), più le pagine che si aprono da Oggi e da Inventario ---------- */
 const viste={oggi:'oggi',report:'oggi',porta:'oggi',magazzino:'magazzino',conta:'magazzino',ordine:'magazzino',movimenti:'magazzino',fattura:'fattura',conti:'conti',impostazioni:'impostazioni'};
 const vecchie={panoramica:'magazzino',inventario:'conta',ordini:'ordine',carico:'fattura',collegamenti:'impostazioni'};
 let vista='';
 function route(){
-  if(!utente)return;
+  if(!utente||ATT)return;
   let v=location.hash.slice(1);v=vecchie[v]||v;if(!viste[v])v='oggi';
   for(const x in viste)$('#v-'+x).hidden=x!==v;
   for(const a of document.querySelectorAll('#nav a'))a.classList.toggle('on',a.dataset.t===viste[v]);
@@ -537,7 +560,7 @@ function route(){
 }
 addEventListener('hashchange',route);
 /* ---------- disegno: solo la pagina visibile, al massimo una volta per fotogramma; le altre quando si aprono ---------- */
-const disegni={oggi:()=>renderOggi(),report:()=>{renderUltimi();if(V)renderReport()},porta:()=>renderPorta(),magazzino:()=>renderMag(),conta:f=>renderInv(f),ordine:()=>renderOrd(),movimenti:()=>renderMov(),fattura:()=>{renderFatture();if(F)renderFattura()},impostazioni:()=>renderLink(),conti:()=>renderConti()};
+const disegni={oggi:()=>renderOggi(),report:()=>{renderUltimi();if(V)renderReport()},porta:()=>renderPorta(),magazzino:()=>renderMag(),conta:f=>renderInv(f),ordine:()=>renderOrd(),movimenti:()=>renderMov(),fattura:()=>{renderFatture();if(F)renderFattura()},impostazioni:()=>{renderLink();renderPersone()},conti:()=>renderConti()};
 const sporche=new Set(Object.keys(disegni));
 let attesa=0,attesaT=0;
 function disegna(force){
@@ -1615,7 +1638,7 @@ $('#manuale2').addEventListener('click',()=>dlgCarico());
 
 /* ---------- avvio ---------- */
 function renderAll(){
-  $('#navConti').hidden=!C;
+  $('#navConti').hidden=!C;avvisoPersone();
   segna();
   const id=dlgF.dataset.pan;if(dlg.open&&id){if(P[id])pannello(P[id]);else dlg.close()}
 }
@@ -1641,7 +1664,7 @@ function adattatore(fs){
 function ascolta(){
   const timer=setTimeout(()=>{if(!pronto)aspetta('I dati non sono ancora raggiungibili. Attenda qualche istante: la pagina si aggiornerà da sola.')},10000);
   const ok=()=>{if(!pronto){pronto=true;clearTimeout(timer);stato()}};
-  const err=e=>{clearTimeout(timer);stato('err',e.code==='permission-denied'?'Questo account non è autorizzato a usare il gestionale: chieda al titolare di aggiungerlo.':'Collegamento all\'archivio interrotto ('+e.code+'). Riapra l\'app più tardi.')};
+  const err=e=>{clearTimeout(timer);if(e.code==='permission-denied')inAttesa();else stato('err','Collegamento all\'archivio interrotto ('+e.code+'). Riapra l\'app più tardi.')};
   via=[
     db.collection('prodotti').onSnapshot(s=>{P={};for(const d of s.docs)P[d.id]={...d.data(),id:d.id};if(!s.metadata.fromCache||s.docs.length)ok();$('#importaB').hidden=s.metadata.fromCache||s.docs.length>0;renderAll()},err),
     db.collection('collegamenti').onSnapshot(s=>{L={};for(const d of s.docs){const x=d.data();L[x.k||norm(x.voce)]={...x,id:d.id}}renderAll()},err),
@@ -1651,26 +1674,108 @@ function ascolta(){
     // costi e incassi: li legge solo il titolare (regole di Firestore); per gli altri l'ascolto è rifiutato e il food cost resta nascosto.
     // Le copie salvate sul dispositivo non contano: si aspetta la risposta del server (anche quando i dati non sono cambiati)
     db.collection('costi').onSnapshot(s=>{if(s.metadata.fromCache)return;C={};for(const d of s.docs){const x=d.data();if(x&&+x.costo>=0)C[d.id]=x}renderAll()},()=>{if(C){C=null;renderAll()}},{includeMetadataChanges:true}),
-    db.collection('incassi').orderBy('data','desc').limit(60).onSnapshot(s=>{if(s.metadata.fromCache)return;INC={};for(const d of s.docs){const x=d.data();if(x?.data)INC[x.data]=x}segna('oggi','report')},()=>{},{includeMetadataChanges:true})
+    db.collection('incassi').orderBy('data','desc').limit(60).onSnapshot(s=>{if(s.metadata.fromCache)return;INC={};for(const d of s.docs){const x=d.data();if(x?.data)INC[x.data]=x}segna('oggi','report')},()=>{},{includeMetadataChanges:true}),
+    // account: li vede solo chi amministra
+    db.collection('utenti').onSnapshot(s=>{if(s.metadata.fromCache)return;U={};for(const d of s.docs)U[d.id]={...d.data(),id:d.id};avvisoPersone();segna('impostazioni')},()=>{if(U){U=null;avvisoPersone();segna('impostazioni')}},{includeMetadataChanges:true})
   ];
 }
 function entrato(u){
-  utente=u;$('#v-accesso').hidden=true;$('#nav').hidden=false;$('#utente').textContent='Accesso come '+u.email;
+  utente=u;IO=null;$('#v-accesso').hidden=true;$('#utente').textContent='Accesso come '+u.email;
+  // la scheda dell'account: se manca si crea «in attesa»; quando chi amministra cambia il ruolo, l'app riparte da sola
+  const r=db.ref('utenti/'+u.uid);
+  viaIo=fb.onSnapshot(r,{includeMetadataChanges:true},s=>{
+    if(s.metadata.fromCache)return;
+    if(!s.exists()){fb.setDoc(r,{email:u.email||'',nome:(nomeReg||u.displayName||'').trim().slice(0,80),ruolo:'attesa',t:Date.now()}).catch(e=>console.error(e));return}
+    const prima=IO?.ruolo;IO=s.data();
+    if(prima&&prima!==IO.ruolo)riparti();else if(ATT)testoAttesa()
+  },e=>console.error(e));
+  dentro();
+}
+function dentro(){
+  ATT=false;$('#v-attesa').hidden=true;$('#nav').hidden=false;
   aspetta('Caricamento dell\'inventario…');
-  altezzaNav();route();ascolta();
+  vista='';altezzaNav();route();ascolta();
+}
+function ferma(){for(const f of via)f();via=[];pronto=false;P={};L={};A={};M=[];R=[];C=null;INC={};U=null}
+async function riparti(){ferma();try{await fb.reload(utente);await utente.getIdToken(true)}catch(e){console.error(e)}if(utente)dentro()}
+function testoAttesa(){
+  const u=utente;if(!u)return;
+  $('#atMail').hidden=u.emailVerified;
+  $('#atTesto').textContent=IO?.ruolo==='bloccato'?'Questo account non ha più accesso al gestionale. Se pensa che sia un errore, ne parli con il titolare.'
+    :!u.emailVerified?'Le abbiamo mandato un\'email a '+u.email+': apra il link per confermare l\'indirizzo. Poi un amministratore sceglierà il Suo ruolo e potrà entrare.'
+    :'Email confermata. Ora un amministratore deve scegliere il Suo ruolo: appena lo fa, l\'app si apre da sola.';
+}
+function inAttesa(){
+  if(ATT)return;ferma();ATT=true;renderAll();
+  $('#nav').hidden=true;for(const x in viste)$('#v-'+x).hidden=true;stato();
+  $('#atMsg').textContent='';testoAttesa();$('#v-attesa').hidden=false;
 }
 function uscito(){
-  for(const f of via)f();via=[];utente=null;pronto=false;vista='';P={};L={};A={};M=[];R=[];C=null;INC={};renderAll();
+  ferma();if(viaIo){viaIo();viaIo=null}utente=null;IO=null;nomeReg='';ATT=false;vista='';renderAll();
   $('#nav').hidden=true;for(const x in viste)$('#v-'+x).hidden=true;stato();
-  $('#v-accesso').hidden=false;aggiornaInstalla();
+  $('#v-attesa').hidden=true;$('#v-accesso').hidden=false;aggiornaInstalla();
 }
-const msgAccesso=e=>({'auth/invalid-credential':'Email o password non corrette.','auth/wrong-password':'Email o password non corrette.','auth/user-not-found':'Email o password non corrette.','auth/invalid-email':'L\'email non è scritta bene.','auth/missing-password':'Scriva la password.','auth/missing-email':'Scriva l\'email.','auth/too-many-requests':'Troppi tentativi: riprovi tra qualche minuto.','auth/network-request-failed':'Nessuna connessione: per entrare serve internet.','auth/user-disabled':'Questo account è disattivato.'}[e.code]||'Accesso non riuscito ('+(e.code||e.message)+').');
-$('#fAcc').addEventListener('submit',async e=>{
-  e.preventDefault();const b=$('#aOk'),m=$('#aMsg');m.className='note';m.textContent='';
-  if(!auth){m.className='note err';m.textContent='L\'app non è ancora pronta: attenda un istante e riprovi.';return}
-  b.disabled=true;b.textContent='Accesso…';m.innerHTML=corre('Accesso in corso…');
-  try{await fb.signInWithEmailAndPassword(auth,$('#aEm').value.trim(),$('#aPw').value);$('#aPw').value='';m.textContent=''}
+$('#atAncora').onclick=async e=>{
+  const b=e.currentTarget,m=$('#atMsg');if(!utente)return;b.disabled=true;m.className='note';m.innerHTML=corre('Controllo…');
+  try{await riparti()}
   catch(err){m.className='note err';m.textContent=msgAccesso(err)}
+  b.disabled=false;
+};
+$('#atMail').onclick=async()=>{
+  const m=$('#atMsg');if(!utente)return;
+  try{auth.languageCode='it';await fb.sendEmailVerification(utente);m.className='note';m.textContent='Email mandata di nuovo a '+utente.email+'. Controlli anche la posta indesiderata.'}
+  catch(err){m.className='note err';m.textContent=msgAccesso(err)}
+};
+$('#atEsci').onclick=()=>{if(auth)fb.signOut(auth)};
+/* ---------- persone (solo chi amministra) ---------- */
+function avvisoPersone(){
+  const a=$('#avvisoPersone'),n=C&&U?Object.values(U).filter(p=>p.ruolo==='attesa'&&p.id!==utente?.uid).length:0;
+  a.hidden=!n;if(n)a.querySelector('b').textContent=n===1?'Una persona aspetta l\'approvazione':n+' persone aspettano l\'approvazione';
+  // chi amministra per la lista delle regole ha la scheda «in attesa»: la porta ad «amministratore»
+  if(C&&IO&&IO.ruolo!=='amministratore'&&utente){IO={...IO,ruolo:'amministratore'};db.doc('utenti/'+utente.uid).update({ruolo:'amministratore',t:Date.now()})}
+}
+function renderPersone(){
+  const card=$('#cardPersone');card.hidden=!C||!U;if(card.hidden)return;
+  const o={attesa:0,amministratore:1,personale:2,bloccato:3},nome=p=>p.nome||p.email;
+  const l=Object.values(U).sort((a,b)=>(o[a.ruolo]??9)-(o[b.ruolo]??9)||nome(a).localeCompare(nome(b),'it'));
+  $('#persone').innerHTML=l.map(p=>`<div class="persona${p.ruolo==='attesa'?' nuova':''}" data-u="${esc(p.id)}"><div><b>${esc(nome(p))}</b>${p.nome?`<span class="note">${esc(p.email)}</span>`:''}</div>${p.id===utente?.uid?'<span class="tag">Lei · '+esc((RUOLI.find(r=>r[0]===p.ruolo)||['',''])[1])+'</span>':`<select aria-label="Ruolo di ${esc(nome(p))}">${RUOLI.map(([v,t])=>`<option value="${v}"${v===p.ruolo?' selected':''}>${t}</option>`).join('')}</select>`}</div>`).join('')||'<p class="note">Nessun account.</p>';
+}
+$('#persone').addEventListener('change',e=>{
+  const s=e.target.closest('select'),id=s?.closest('[data-u]')?.dataset.u;if(!id||!U?.[id])return;
+  db.doc('utenti/'+id).update({ruolo:s.value,t:Date.now()});stato('','Ruolo di '+(U[id].nome||U[id].email)+': '+s.selectedOptions[0].textContent+'.');
+});
+const msgAccesso=e=>({'auth/invalid-credential':'Email o password non corrette.','auth/wrong-password':'Email o password non corrette.','auth/user-not-found':'Email o password non corrette.','auth/invalid-email':'L\'email non è scritta bene.','auth/missing-password':'Scriva la password.','auth/missing-email':'Scriva l\'email.','auth/too-many-requests':'Troppi tentativi: riprovi tra qualche minuto.','auth/network-request-failed':'Nessuna connessione: per entrare serve internet.','auth/user-disabled':'Questo account è disattivato.','auth/email-already-in-use':'Con questa email c\'è già un account: tocchi «Entri» e, se serve, «Password dimenticata?».','auth/weak-password':'La password deve avere almeno 8 caratteri.','auth/operation-not-allowed':'La registrazione non è attiva: ne parli con il titolare.'}[e.code]||'Accesso non riuscito ('+(e.code||e.message)+').');
+function modoAccesso(reg){
+  REG=reg;$('#aTit').textContent=reg?'Registrazione':'Accesso';
+  $('#aNomeL').hidden=$('#aPw2L').hidden=$('#aPwN').hidden=!reg;$('#aPersa').hidden=reg;
+  $('#aPw').autocomplete=reg?'new-password':'current-password';
+  $('#aOk').textContent=reg?'Crea l\'account':'Entra';
+  $('#aDom').textContent=reg?'Ha già un account?':'Non ha ancora un account?';$('#aReg').textContent=reg?'Entri':'Si registri';
+  $('#aMsg').className='note';$('#aMsg').textContent='';
+}
+$('#aReg').onclick=()=>{modoAccesso(!REG);(REG?$('#aNome'):$('#aEm')).focus()};
+$('#fAcc').addEventListener('submit',async e=>{
+  e.preventDefault();const b=$('#aOk'),m=$('#aMsg'),em=$('#aEm').value.trim(),pw=$('#aPw').value;m.className='note';m.textContent='';
+  if(!auth){m.className='note err';m.textContent='L\'app non è ancora pronta: attenda un istante e riprovi.';return}
+  const no=t=>{m.className='note err';m.textContent=t};
+  if(REG){
+    const nome=$('#aNome').value.trim();
+    if(nome.length<2)return no('Scriva nome e cognome.');
+    if(!em)return no('Scriva l\'email.');
+    if(pw.length<8)return no('La password deve avere almeno 8 caratteri.');
+    if(pw!==$('#aPw2').value)return no('Le due password non sono uguali.');
+    b.disabled=true;m.innerHTML=corre('Creazione dell\'account…');nomeReg=nome;
+    try{
+      const c=await fb.createUserWithEmailAndPassword(auth,em,pw);
+      try{await fb.updateProfile(c.user,{displayName:nome})}catch(x){console.error(x)}
+      try{auth.languageCode='it';await fb.sendEmailVerification(c.user)}catch(x){console.error(x)}
+      $('#aPw').value=$('#aPw2').value='';m.textContent='';modoAccesso(false);
+    }catch(err){no(msgAccesso(err))}
+    b.disabled=false;return;
+  }
+  b.disabled=true;b.textContent='Accesso…';m.innerHTML=corre('Accesso in corso…');
+  try{await fb.signInWithEmailAndPassword(auth,em,pw);$('#aPw').value='';m.textContent=''}
+  catch(err){no(msgAccesso(err))}
   b.disabled=false;b.textContent='Entra';
 });
 $('#aPersa').onclick=async()=>{
