@@ -1440,7 +1440,7 @@ $('#rData').value=oggi();
 renderAll();
 /* ---------- archivio: Firebase ---------- */
 // valori pubblici del progetto Firebase (non sono segreti: chi può leggere e scrivere lo decidono le regole di Firestore)
-const FB_CONFIG={apiKey:'',authDomain:'',projectId:'',storageBucket:'',messagingSenderId:'',appId:''};
+const FB_CONFIG={apiKey:'AIzaSyBewayS-knPo0LRtctJY66EaEz4ho7_pmA',authDomain:'forovivo-9e7c2.firebaseapp.com',projectId:'forovivo-9e7c2',storageBucket:'forovivo-9e7c2.firebasestorage.app',messagingSenderId:'1013431524552',appId:'1:1013431524552:web:a7fdc24b53e4647aa419fd'};
 const EMU=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).has('emu');
 function stato(cl,t){const e=$('#stato');e.hidden=!t;e.className='msg'+(cl?' '+cl:'');e.textContent=t||''}
 function aspetta(t){const s=$('#stato');s.className='msg';s.innerHTML=corre(t);s.hidden=false}
