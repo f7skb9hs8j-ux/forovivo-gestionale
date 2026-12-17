@@ -308,6 +308,7 @@ dialog form{padding:22px;display:grid;gap:14px;text-align:center}
 main .fcTesta p{margin:0}
 .fcTesta .note{display:block}
 #tabL td .note{display:block}
+.novita{border:1px solid var(--gold,#b8963e);border-radius:12px;padding:12px 14px;margin:0 0 12px}.novita p{margin:0 0 10px}
 .fcBox{margin:0;padding:12px 14px;border:1px solid var(--goldf);border-radius:12px;background:var(--soft);font-size:15px}
 .conti{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:8px}
 .conti div{display:grid;gap:2px;padding:10px 8px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
@@ -537,6 +538,7 @@ nav a:active{opacity:.65}
   <div class="card" style="margin-top:18px">
     <h2>Collegamenti iPratico</h2>
     <p class="note">Cosa scarica dall'inventario ogni voce venduta su iPratico.</p>
+    <div id="novitaL" class="novita" hidden><p id="novitaT"></p><button type="button" class="gold" id="novitaB">Aggiungi</button></div>
     <div><button class="sm pri" id="nuovoL">Nuovo collegamento</button></div>
     <div id="tabL"></div>
   </div>
@@ -1667,6 +1669,33 @@ function dlgLink(l){
   const del=$('#lDel');if(del)del.onclick=async()=>{if(del.dataset.sure){await db.doc('collegamenti/'+l.id).delete();delete L[l.k];dlg.close();renderAll()}else{del.dataset.sure=1;del.textContent='Tocchi di nuovo per eliminare'}};
 }
 $('#nuovoL').addEventListener('click',()=>dlgLink());
+/* voci nuove di iPratico arrivate con un aggiornamento dell'app: chi amministra le aggiunge con un tocco.
+   Si scrivono solo i prodotti e i collegamenti che mancano: quelli già nell'archivio non si toccano. */
+let datiNuovi=null;
+function novita(){
+  if(!datiNuovi)return{p:[],l:[]};
+  const ks=new Set(Object.values(L).map(l=>l.k||norm(l.voce)));
+  return{p:Object.entries(datiNuovi.prodotti||{}).filter(([id])=>!P[id]),
+    l:Object.entries(datiNuovi.collegamenti||{}).filter(([id,v])=>!L[id]&&!ks.has(v.k||norm(v.voce)))};
+}
+function renderNovita(){
+  const box=$('#novitaL');if(!box)return;
+  const vuoto=!Object.keys(P).length;
+  if(!C||vuoto){box.hidden=true;return}
+  if(!datiNuovi){datiNuovi={};fetch('dati-iniziali.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(d=>{datiNuovi=d||{};renderNovita()}).catch(()=>{datiNuovi=null});box.hidden=true;return}
+  const n=novita();box.hidden=!(n.p.length||n.l.length);
+  if(!box.hidden&&!$('#novitaB').disabled)$('#novitaT').textContent='Ci sono '+quanti(n.l.length,'collegamento iPratico nuovo','collegamenti iPratico nuovi')+(n.p.length?' e '+quanti(n.p.length,'prodotto nuovo','prodotti nuovi'):'')+'. Quelli che ha già restano come sono.';
+}
+$('#novitaB').onclick=async e=>{
+  const b=e.currentTarget,n=novita(),voci=[...n.p.map(([id,v])=>['prodotti/'+id,v]),...n.l.map(([id,v])=>['collegamenti/'+id,v])];
+  if(!voci.length)return;
+  b.disabled=true;b.textContent='Aggiungo…';
+  try{
+    for(let i=0;i<voci.length;i+=400){const bt=fb.writeBatch(db.fs);for(const [p,v] of voci.slice(i,i+400))bt.set(db.ref(p),v);await bt.commit()}
+    stato('','Aggiunti '+quanti(n.l.length,'collegamento','collegamenti')+(n.p.length?' e '+quanti(n.p.length,'prodotto','prodotti'):'')+'.');
+  }catch(err){stato('err','Non sono riuscito ad aggiungerli: '+(err.message||err))}
+  b.disabled=false;b.textContent='Aggiungi';renderNovita();
+};
 $('#tabL').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)dlgLink(Object.values(L).find(l=>l.id===b.dataset.id))});
 $('#tabL').addEventListener('click',e=>{if(e.target.closest('#costiB'))dlgCosti()});
 $('#nuovoP2').addEventListener('click',()=>dlgProdotto());
@@ -1675,7 +1704,7 @@ $('#manuale2').addEventListener('click',()=>dlgCarico());
 
 /* ---------- avvio ---------- */
 function renderAll(){
-  $('#navConti').hidden=!C;curaChiave();
+  $('#navConti').hidden=!C;curaChiave();renderNovita();
   segna();
   const id=dlgF.dataset.pan;if(dlg.open&&id){if(P[id])pannello(P[id]);else dlg.close()}
 }
