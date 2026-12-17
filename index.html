@@ -542,6 +542,11 @@ nav a:active{opacity:.65}
     <div><button class="sm pri" id="nuovoL">Nuovo collegamento</button></div>
     <div id="tabL"></div>
   </div>
+  <div class="card" id="cardIpr" style="margin-top:18px" hidden>
+    <h2>Vendite in tempo reale da iPratico</h2>
+    <p class="note">Quando è accesa, ogni vendita battuta su iPratico scala subito l'inventario e il report di fine serata serve solo per controllo.</p>
+    <div id="iprBox"></div>
+  </div>
 </section>
 </main>
 
@@ -569,6 +574,8 @@ const quanti=(n,uno,tanti)=>n===1?'1 '+uno:fmt(n)+' '+tanti;
 
 let db=null,ai=null,fb=null,auth=null,utente=null,via=[];
 let P={},L={},A={},M=[],R=[];
+// porta delle vendite di iPratico: IPR la configurazione (solo il titolare), IPA se è accesa (tutti), VEN le ultime vendite arrivate
+let IPR=null,IPA=false,VEN=[],VG={};
 // food cost: C = costi d'acquisto per prodotto (null = chi usa l'app non li vede: li legge solo il titolare), INC = incassi delle serate per data
 let C=null,INC={};
 let pronto=false;
@@ -1578,16 +1585,18 @@ function disegnaReport(){
   $('#outR').innerHTML=`<div class="card">
    <h2>${esc(g?giorno(g):'Giornata non indicata')}</h2>
    <div class="row"><span class="tag">${V.righe.length} voci lette</span>${V.coperti?`<span class="tag">${quanti(+V.coperti,'coperto','coperti')}</span>`:''}</div>
-   ${gia?'<p class="msg err">Questa giornata è già stata scaricata: confermando, verrà scaricata una seconda volta.</p>':''}
+   ${gia&&!IPA?'<p class="msg err">Questa giornata è già stata scaricata: confermando, verrà scaricata una seconda volta.</p>':''}
    ${nuove.length?`<h3>${quanti(nuove.length,'voce nuova','voci nuove')}</h3><p class="note" style="margin:0">Scelga cosa scarica ogni voce: verrà ricordato.</p>
     <div class="nuove">${nuove.map(i=>{const r=V.righe[i];return `<div class="nv" data-i="${i}"><div><b>${esc(r.voce)}</b> <span class="note">venduti ${fmt(r.qta)}</span></div>
      <div class="row"><select data-k="p" aria-label="Cosa scarica ${esc(r.voce)}"><option value="">Da decidere</option><option value="-"${r.nuovo.p==='-'?' selected':''}>Non scarica niente</option>${opzProdotti(r.nuovo.p)}</select>${P[r.nuovo.p]?`<label class="pz${r.nuovo.q>0?'':' vuoto'}">per pezzo<input data-k="q" type="number" step="any" min="0" inputmode="decimal" value="${r.nuovo.q>0?esc(aCampo(P[r.nuovo.p],r.nuovo.q)):''}" placeholder="${aCl(P[r.nuovo.p])?'es. 4':/kg/i.test(P[r.nuovo.p].unita)?'es. 0,007':sfuso(P[r.nuovo.p])?'es. 0,04':'es. 0,2'}">${esc(unCampo(P[r.nuovo.p]))}</label>`:sug(r)}</div></div>`}).join('')}</div>
     ${aperte?`<div><button type="button" class="sm" id="rIgn">${aperte===nuove.length?(aperte===1?'Segna: non scarica niente':'Segna tutte: non scaricano niente'):(aperte===1?'Segna l\'ultima: non scarica niente':'Segna le altre '+aperte+': non scaricano niente')}</button></div>`:''}`:''}
+   ${IPA?`<h3>Controllo con le vendite arrivate</h3><p class="note" style="margin:0">Le vendite arrivano già da iPratico in tempo reale: questo report non scala l'inventario.</p>${sezConfronto(g||oggi())}
+   <div class="row"><button type="button" class="ghost" id="rAnn">Chiudi</button>${scelte?`<button class="pri" id="rOk"${V.salvando?' disabled':''}>${V.salvando?'Salvataggio…':'Salva le scelte'}</button>`:''}</div></div>`:`
    <h3>Cosa esce dall'inventario</h3>
    ${ids.length?`<div class="righe">${perCategoria(ids).map(([c,ps])=>`<p class="note gruppoU"><b>${esc(c)}</b></p>${ps.map(p=>`<div class="uscita"><span>${esc(P[p].nome)}<span class="note">${esc(da[p].join(', '))}${dalDep(p)>0&&!cucina(P[p])?' · '+fmt(dalDep(p))+' dal magazzino':''}</span></span><b class="out">−${fmtP(P[p],tot[p])} ${esc(P[p].unita)}</b></div>`).join('')}`).join('')}</div>`:'<p class="note" style="margin:0">Niente: nessuna voce è collegata a un prodotto.</p>'}
    ${ign.length?`<details style="margin:0"><summary>${quanti(ign.length,'voce non scarica niente','voci non scaricano niente')}</summary>${[...new Set(ign.map(r=>sezione(link(r.voce))))].sort(ordSez).map(g=>{const rs=ign.filter(r=>sezione(link(r.voce))===g);return `<p class="note" style="margin:6px 0 0"><b>${esc(g)}</b> (${fmt(rs.reduce((a,r)=>a+r.qta,0))}): ${esc(rs.map(r=>r.voce+' ×'+fmt(r.qta)).join(', '))}</p>`}).join('')}</details>`:''}
    ${C?sezGuadagno(tot,g||oggi()):''}
-   <div class="row"><button type="button" class="ghost" id="rAnn">Annulla</button><button class="pri" id="rOk"${V.salvando||!(ids.length||scelte)?' disabled':''}>${V.salvando?'Salvataggio…':ids.length?'Scarica dall\'inventario':'Salva le scelte'}</button></div></div>`;
+   <div class="row"><button type="button" class="ghost" id="rAnn">Annulla</button><button class="pri" id="rOk"${V.salvando||!(ids.length||scelte)?' disabled':''}>${V.salvando?'Salvataggio…':ids.length?'Scarica dall\'inventario':'Salva le scelte'}</button></div></div>`}`;
 }
 $('#rData').addEventListener('change',renderReport);
 // la quantità si aggiorna a ogni cifra: su iPhone, toccando un pulsante, il campo resta attivo e «change» non arriva
@@ -1612,7 +1621,7 @@ $('#outR').addEventListener('click',async e=>{
     b.disabled=true;b.textContent='Salvataggio…';
     try{
       for(const r of V.righe){if(link(r.voce)||!r.nuovo||!(r.nuovo.p==='-'||(P[r.nuovo.p]&&r.nuovo.q>0)))continue;const k=norm(r.voce),d=r.nuovo.p==='-'?{k,voce:r.voce,ignora:true,righe:[]}:{k,voce:r.voce,righe:[{p:r.nuovo.p,q:r.nuovo.q}]};const id=slug(k),sez=r.nuovo.p==='-'?'':sezProdotto(r.nuovo.p);if(sez)d.categoria=sez;await db.doc('collegamenti/'+id).set({...d,id});L[k]={...d,id}}
-      const g=$('#rData').value||oggi(),tot=consumi(),n=Object.keys(tot).length;
+      const g=$('#rData').value||oggi(),tot=IPA?{}:consumi(),n=Object.keys(tot).length;
       // si scarica prima quello che è al bar; se non basta, il resto esce dal magazzino
       if(n){
         await muovi(Object.entries(tot).map(([p,q])=>({p,q:-q,d:-Math.min(dep(P[p]),Math.max(0,q-Math.max(0,srv(P[p])))),tipo:'scarico'})),'report iPratico',giorno(g));
@@ -1703,8 +1712,54 @@ $('#manuale').addEventListener('click',()=>dlgCarico());
 $('#manuale2').addEventListener('click',()=>dlgCarico());
 
 /* ---------- avvio ---------- */
+/* ---------- vendite in tempo reale da iPratico ---------- */
+const IPR_URL=()=>EMU?'http://127.0.0.1:5001/demo-forovivo/europe-west1/vendita':'https://europe-west1-'+(CFG?.projectId||'forovivo-9e7c2')+'.cloudfunctions.net/vendita';
+const nuovaChiave=()=>[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function renderIpr(){
+  const card=$('#cardIpr');if(!card)return;card.hidden=!C;if(!C)return;
+  const box=$('#iprBox');
+  if(!IPR){box.innerHTML=`<p class="note">Non è ancora preparata. Crei la chiave: servirà a iPratico per mandare le vendite.</p><button type="button" class="gold" id="iprNuova">Crea la chiave</button>`;return}
+  const visti=new Set(),sc=[];for(const v of VEN)for(const x of v.sconosciute||[]){const k=norm(x);if(!visti.has(k)&&!L[k]){visti.add(k);sc.push(x)}}
+  box.innerHTML=`<p><span class="tag">${IPR.attivo?'Accesa':'Spenta'}</span></p>
+   <p><button type="button" class="${IPR.attivo?'':'gold'}" id="iprOn">${IPR.attivo?'Spegni':'Accendi'}</button></p>
+   <details><summary>Dati da dare a iPratico</summary>
+    <p class="note" style="margin:6px 0 2px">Indirizzo</p><p style="overflow-wrap:anywhere;margin:0"><b>${esc(IPR_URL())}</b></p>
+    <p class="note" style="margin:6px 0 2px">Chiave (intestazione «x-chiave»): la dia solo a iPratico</p><p style="overflow-wrap:anywhere;margin:0" id="iprK">${esc(IPR.chiave)}</p>
+    <p class="row" style="margin-top:8px"><button type="button" class="sm" id="iprCopia">Copia la chiave</button><button type="button" class="sm ghost" id="iprCambia">Cambia la chiave</button></p>
+    <p class="note" style="margin:6px 0 0">Ogni vendita: POST in JSON con id (unico per scontrino), data (AAAA-MM-GG) e righe con voce e qta.</p>
+   </details>
+   ${sc.length?`<h3>${quanti(sc.length,'voce arrivata senza collegamento','voci arrivate senza collegamento')}</h3>${sc.map(v=>`<div class="uscita"><span>${esc(v)}</span><button type="button" class="sm" data-collega="${esc(v)}">Collega</button></div>`).join('')}`:''}
+   <h3>Ultime vendite arrivate</h3>
+   ${VEN.length?VEN.slice(0,10).map(v=>`<div class="uscita"><span>${esc(giorno(v.data))}<span class="note">${esc(new Date(v.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}))} · ${esc((v.righe||[]).map(r=>r.voce+' ×'+fmt(r.qta)).join(', '))}</span></span><span class="tag">${quanti(Object.keys(v.scarichi||{}).length,'prodotto','prodotti')}</span></div>`).join(''):'<p class="note">Nessuna vendita arrivata.</p>'}`;
+}
+const scriviIpr=async d=>{await fb.setDoc(db.ref('ipratico/config'),{chiave:d.chiave,attivo:d.attivo,t:Date.now()});await fb.setDoc(db.ref('stato/ipratico'),{attivo:d.attivo,t:Date.now()})};
+$('#iprBox').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  try{
+    if(b.id==='iprNuova'){b.disabled=true;await scriviIpr({chiave:nuovaChiave(),attivo:false});stato('','Chiave creata. La porta resta spenta finché non la accende.')}
+    if(b.id==='iprOn'){const on=!IPR.attivo;b.disabled=true;await scriviIpr({chiave:IPR.chiave,attivo:on});stato('',on?'Porta accesa: le vendite di iPratico scalano subito l\'inventario e il report serve solo per controllo.':'Porta spenta: il report di fine serata torna a scalare l\'inventario.')}
+    if(b.id==='iprCambia'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tocchi di nuovo: la chiave vecchia smette di funzionare';return}await scriviIpr({chiave:nuovaChiave(),attivo:IPR.attivo});stato('','Chiave cambiata: la dia a iPratico.')}
+    if(b.id==='iprCopia'){try{await navigator.clipboard.writeText(IPR.chiave);stato('','Chiave copiata.')}catch{stato('','Selezioni la chiave e la copi a mano.')}}
+    if(b.dataset.collega){dlgLink();$('#lV').value=b.dataset.collega}
+  }catch(err){stato('err','Non riuscito: '+(err.message||err))}
+});
+// vendite arrivate in un giorno (per il confronto con il report): voce → quantità
+async function venduteIl(g){
+  if(VG[g])return VG[g];
+  const vs=await db.collection('vendite').where('data','==',g).get(),m={};
+  for(const v of vs)for(const r of v.righe||[]){const k=norm(r.voce);(m[k]=m[k]||{voce:r.voce,qta:0}).qta+=+r.qta||0}
+  return VG[g]=m;
+}
+function sezConfronto(g){
+  if(!C)return '<p class="note">Il confronto con le vendite arrivate lo vede chi amministra.</p>';
+  const m=VG[g];if(!m){venduteIl(g).then(()=>renderReport()).catch(()=>{});return '<p class="note">Confronto con le vendite arrivate…</p>'}
+  const rep={};for(const r of V.righe){const k=norm(r.voce);(rep[k]=rep[k]||{voce:r.voce,qta:0}).qta+=+r.qta||0}
+  const ks=[...new Set([...Object.keys(rep),...Object.keys(m)])],diff=ks.filter(k=>Math.abs((rep[k]?.qta||0)-(m[k]?.qta||0))>1e-9);
+  if(!diff.length)return `<p class="msg">${fatto('Tutto torna: le '+quanti(ks.length,'voce','voci')+' del report sono già arrivate da iPratico.')}</p>`;
+  return `<p class="msg err">${quanti(diff.length,'voce non torna','voci non tornano')}: controlli se manca qualche vendita.</p><div class="righe">${diff.map(k=>`<div class="uscita"><span>${esc((rep[k]||m[k]).voce)}<span class="note">report ${fmt(rep[k]?.qta||0)} · arrivate ${fmt(m[k]?.qta||0)}</span></span><b class="out">${(m[k]?.qta||0)-(rep[k]?.qta||0)>0?'+':''}${fmt((m[k]?.qta||0)-(rep[k]?.qta||0))}</b></div>`).join('')}</div>`;
+}
 function renderAll(){
-  $('#navConti').hidden=!C;curaChiave();renderNovita();
+  $('#navConti').hidden=!C;curaChiave();renderNovita();renderIpr();
   segna();
   const id=dlgF.dataset.pan;if(dlg.open&&id){if(P[id])pannello(P[id]);else dlg.close()}
 }
@@ -1741,6 +1796,10 @@ function ascolta(){
     // Le copie salvate sul dispositivo non contano: si aspetta la risposta del server (anche quando i dati non sono cambiati)
     db.collection('costi').onSnapshot(s=>{if(s.metadata.fromCache)return;C={};for(const d of s.docs){const x=d.data();if(x&&+x.costo>=0)C[d.id]=x}renderAll()},()=>{if(C){C=null;renderAll()}},{includeMetadataChanges:true}),
     db.collection('incassi').orderBy('data','desc').limit(60).onSnapshot(s=>{if(s.metadata.fromCache)return;INC={};for(const d of s.docs){const x=d.data();if(x?.data)INC[x.data]=x}segna('oggi','report')},()=>{},{includeMetadataChanges:true}),
+    // porta delle vendite di iPratico: la chiave e le vendite le legge solo il titolare; se è accesa lo sanno tutti (il report non scala più)
+    fb.onSnapshot(db.ref('ipratico/config'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;IPR=s.exists()?s.data():null;renderIpr()},()=>{IPR=null;renderIpr()}),
+    fb.onSnapshot(db.ref('stato/ipratico'),s=>{IPA=!!s.data()?.attivo;renderIpr();renderReport()},()=>{}),
+    db.collection('vendite').orderBy('t','desc').limit(30).onSnapshot(s=>{if(s.metadata.fromCache)return;VEN=s.docs.map(d=>d.data());VG={};renderIpr();renderReport()},()=>{VEN=[]},{includeMetadataChanges:true}),
     // persone: i riquadri di questo dispositivo si aggiornano a ogni ingresso
     db.collection('utenti').onSnapshot(s=>{if(s.metadata.fromCache)return;U={};for(const d of s.docs)U[d.id]={...d.data(),id:d.id};salvaTessere();segna('impostazioni')},()=>{if(U){U=null;segna('impostazioni')}},{includeMetadataChanges:true})
   ];
@@ -1762,7 +1821,7 @@ function dentro(){
   aspetta('Caricamento dell\'inventario…');
   vista='';altezzaNav();route();ascolta();
 }
-function ferma(){for(const f of via)f();via=[];pronto=false;P={};L={};A={};M=[];R=[];C=null;INC={};U=null}
+function ferma(){for(const f of via)f();via=[];pronto=false;P={};L={};A={};M=[];R=[];C=null;INC={};U=null;IPR=null;IPA=false;VEN=[];VG={}}
 async function riparti(){ferma();try{await utente?.getIdToken(true)}catch(e){console.error(e)}if(utente)dentro()}
 function inAttesa(){
   if(ATT)return;ferma();ATT=true;renderAll();
