@@ -1,9 +1,9 @@
 // ForoVivo Gestionale: l'app si apre dalla memoria del dispositivo, subito e anche senza rete.
 // FILE elenca i file dell'app con la loro impronta: lo riscrive pubblica.sh a ogni pubblicazione.
 // Quando un'impronta cambia, si scarica solo quel file; gli altri restano quelli già in memoria.
-const FILE={'icone/apple-touch-icon.png':'5e9103a11980','icone/icona-192.png':'7e4a3eb67540','icone/icona-512.png':'7ce6c7e788c5','icone/icona-maskable-512.png':'91809da1e870','index.html':'c6b050176963','lib/ai.js':'d9fdbf4b7c2f','lib/comune.js':'646bae060f2a','lib/firebase.js':'2c0d94dd0094','lib/pdf.min.js':'5b5799e6f8c6','lib/pdf.worker.min.js':'feabdf309770','lib/xlsx.full.min.js':'c9506197caf8','manifest.webmanifest':'25c230fd90b0'};
+const FILE={'icone/apple-touch-icon.png':'5e9103a11980','icone/icona-192.png':'7e4a3eb67540','icone/icona-512.png':'7ce6c7e788c5','icone/icona-maskable-512.png':'91809da1e870','index.html':'0c566c10779a','lib/agente.js':'8a1a55e1233f','lib/ai.js':'d9fdbf4b7c2f','lib/comune.js':'646bae060f2a','lib/firebase.js':'2c0d94dd0094','lib/pdf.min.js':'5b5799e6f8c6','lib/pdf.worker.min.js':'feabdf309770','lib/xlsx.full.min.js':'c9506197caf8','manifest.webmanifest':'25c230fd90b0'};
 // scaricati all'installazione; gli altri (lettura PDF, Excel, foto) al primo uso
-const SUBITO=['index.html','manifest.webmanifest','lib/firebase.js','lib/comune.js','icone/icona-192.png','icone/apple-touch-icon.png'];
+const SUBITO=['index.html','manifest.webmanifest','lib/firebase.js','lib/comune.js','lib/agente.js','icone/icona-192.png','icone/apple-touch-icon.png'];
 const CACHE='fv-file',FONT='fv-font';
 // le icone dei prodotti si scaricano la prima volta che si vedono e poi restano in memoria;
 // PRODOTTI è l'impronta di tutte le icone (la scrive pubblica.sh): se cambia, le icone vecchie si buttano
