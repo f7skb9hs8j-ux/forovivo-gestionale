@@ -15,7 +15,12 @@ test('ordina chi finisce prima della consegna anche se è sopra la scorta minima
   assert.equal(c.giorni, 10);
   const [x] = riordini(c);
   assert.equal(x.media, 10); assert.equal(x.restano, 2); assert.equal(x.urgente, true);
-  assert.equal(x.q, 75); // 10 al giorno × (7 + 2) + 5 di minimo − 20 che ci sono
+  assert.equal(x.q, 65); // 10 al giorno × (7 + 1) + 5 di minimo − 20 che ci sono
+});
+
+test('la merce arriva la mattina dopo: con quasi tre giorni di scorta non serve ancora ordinare', () => {
+  const c = conti(prod('birra', 28, 5), [giorno('2026-12-11', [riga('birra', -100, 'report iPratico')])]);
+  assert.deepEqual(riordini(c), []);
 });
 
 test('con meno di 7 giorni di vendite usa solo la scorta minima', () => {
